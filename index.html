@@ -25,10 +25,13 @@
   #categorie button { font-size: 13px; padding: 6px 4px; min-height: 52px; }
   #nota { margin-top: 10px; }
   .basso { position: sticky; bottom: 0; background: var(--sfondo); padding: 10px 0; }
+  #nature { margin: 0 0 8px; }
+  #nature button { padding: 6px 2px; font-size: 14px; }
   #conferma { width: 100%; font-size: 20px; font-weight: 600; background: var(--verde); border-color: var(--verde); color: #fff; min-height: 56px; }
   #conferma:disabled { opacity: .4; }
   #fatto { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   #errore { color: var(--rosso); margin: 8px 0 0; }
+  .titolo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   ul { list-style: none; padding: 0; margin: 8px 0 24px; }
   li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordo); font-size: 14px; }
   li button { width: 100%; text-align: left; color: var(--rosso); border-color: var(--rosso); }
@@ -59,11 +62,16 @@
 <input id="nota" maxlength="200" placeholder="Nota (facoltativa)" aria-label="Nota" autocomplete="off">
 
 <div class="basso">
+  <div class="scelta" role="group" aria-label="Natura" id="nature" hidden>
+    <button type="button" data-natura="bisogno">🧱 Bisogno</button>
+    <button type="button" data-natura="desiderio">🎈 Desiderio</button>
+    <button type="button" data-natura="sconosciuto">❔ Sconosciuto</button>
+  </div>
   <div id="fatto" role="status" hidden><span id="fatto-testo"></span><button id="annulla" type="button">Annulla</button></div>
   <button id="conferma" type="button" disabled>CONFERMA</button>
 </div>
 
-<h2 class="tenue">Ultimi movimenti</h2>
+<div class="titolo"><h2 class="tenue">Ultimi movimenti</h2><button id="indietro" type="button" hidden>↶ Annulla ultimo</button></div>
 <ul id="ultimi"></ul>
 
 <dialog id="impostazioni">
@@ -83,7 +91,7 @@ const carica = (nome, se) => JSON.parse(localStorage.getItem('contanti.' + nome)
 const salva = (nome, valore) => localStorage.setItem('contanti.' + nome, JSON.stringify(valore));
 const euro = (n) => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
 
-let tipo = 'uscita', verso = 'prelievo', categoria = null;
+let tipo = 'uscita', verso = 'prelievo', categoria = null, natura = null; // null = proposta dalla categoria
 let ultimo = null, timerFatto = null, inCorso = false, ripeti = false;
 
 const trasferimento = () => tipo === 'trasferimento';
@@ -102,13 +110,17 @@ function disegna() {
   const coda = carica('coda', []);
   const storico = carica('storico', []);
   const saldo = carica('saldo', null);
-  $('saldo').textContent = saldo === null ? '—' : euro(saldoMostrato(saldo, coda));
-  const inAttesa = coda.filter((v) => !v.errore).length;
+  const daAnnullare = carica('daAnnullare', []);
+  $('saldo').textContent = saldo === null ? '—' : euro(saldoMostrato(saldo, coda, daAnnullare));
+  const inAttesa = coda.filter((v) => !v.errore).length + daAnnullare.length;
+  $('indietro').hidden = !storico.length;
   $('attesa').textContent = inAttesa ? `${inAttesa} da inviare` : '';
 
   premuti('tipi', 'tipo', tipo);
   premuti('versi', 'verso', verso);
   $('versi').hidden = !trasferimento();
+  $('nature').hidden = tipo !== 'uscita' || categoria === null;
+  premuti('nature', 'natura', natura || naturaPredefinita(categoria));
   $('categorie').hidden = trasferimento();
   // "Più usate" per tipo: i prelievi non devono spingere in cima "Trasferimenti" tra le uscite.
   $('categorie').replaceChildren(...ordinaCategorie(CATEGORIE, storico.filter((m) => m.tipo === tipo)).map((c) => {
@@ -116,12 +128,11 @@ function disegna() {
     b.type = 'button';
     b.textContent = c;
     b.setAttribute('aria-pressed', c === categoria);
-    b.onclick = () => { categoria = c; disegna(); };
+    b.onclick = () => { categoria = c; natura = null; disegna(); };
     return b;
   }));
   $('conferma').disabled = !pronto();
 
-  const descrivi = (m) => `${m.data.slice(8, 10)}/${m.data.slice(5, 7)} ${m.nota || m.categoria}`;
   const scartati = coda.filter((v) => v.errore).map((v) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -145,6 +156,20 @@ function disegna() {
   $('ultimi').replaceChildren(...scartati, ...righe);
 }
 
+const descrivi = (m) => `${m.data.slice(8, 10)}/${m.data.slice(5, 7)} ${m.nota || m.categoria}`;
+
+function annullaUltimoMovimento() {
+  const ultimoSalvato = carica('storico', [])[0];
+  if (!ultimoSalvato || !confirm(`Annullare ${descrivi(ultimoSalvato)}, ${euro(ultimoSalvato.importo)}?`)) return;
+  // Si rilegge dopo la conferma: nel frattempo può essere arrivata una risposta dello script.
+  const stato = annullaUltimo(
+    { coda: carica('coda', []), storico: carica('storico', []), daAnnullare: carica('daAnnullare', []) }, Date.now());
+  for (const nome of ['daAnnullare', 'coda', 'storico']) salva(nome, stato[nome]);
+  $('fatto').hidden = true;
+  disegna();
+  invia();
+}
+
 function elimina(id) {
   salva('coda', carica('coda', []).filter((v) => v.id !== id));
   salva('storico', carica('storico', []).filter((m) => m.id !== id));
@@ -155,7 +180,7 @@ function elimina(id) {
 function conferma() {
   if (!pronto()) return;
   const m = creaMovimento(
-    { tipo: trasferimento() ? verso : tipo, categoria, importo: parseImporto($('importo').value), nota: $('nota').value },
+    { tipo: trasferimento() ? verso : tipo, categoria, importo: parseImporto($('importo').value), nota: $('nota').value, natura },
     new Date(), crypto.randomUUID());
   ultimo = { ...m, nonPrima: Date.now() + ANNULLA_MS };
   salva('coda', [...carica('coda', []), ultimo]);
@@ -164,6 +189,7 @@ function conferma() {
   $('importo').value = '';
   $('nota').value = '';
   categoria = tipo === 'entrata' ? '💶 Entrate' : null;
+  natura = null;
   document.activeElement.blur();
 
   $('fatto-testo').textContent = `Salvato: ${euro(m.importo)}`;
@@ -180,20 +206,24 @@ async function invia(subito = false) {
   if (!config) return;
   if (inCorso) { ripeti = true; return; }
   inCorso = true;
+  const annulla = carica('daAnnullare', []).map(({ contato, ...m }) => m);
   const lotto = daInviare(carica('coda', []), subito ? Infinity : Date.now())
     .map(({ nonPrima, errore, ...m }) => m);
   try {
     const risposta = await fetch(config.url, {
       method: 'POST',
-      body: JSON.stringify({ chiave: config.chiave, movimenti: lotto }), // niente intestazioni: Apps Script non fa il preflight
+      body: JSON.stringify({ chiave: config.chiave, movimenti: lotto, annulla }), // niente intestazioni: Apps Script non fa il preflight
       keepalive: subito,
       signal: AbortSignal.timeout(30000),
     });
     const r = await risposta.json();
     if (r.ok) {
       salva('coda', dopoInvio(carica('coda', []), r.salvati, r.scartati));
+      salva('daAnnullare', dopoAnnullamenti(carica('daAnnullare', []), r.salvati, r.annullati ?? []));
       salva('saldo', r.saldo);
-      mostraErrore(r.scartati.length ? 'Alcuni movimenti sono stati scartati: vedi sotto.' : '');
+      // Lo script vecchio ignora gli annullamenti: restano in coda finché non viene aggiornato.
+      mostraErrore(annulla.length && !r.annullati ? 'Annullamento in attesa: lo script di Google va aggiornato (Nuova versione).'
+        : r.scartati.length ? 'Alcuni movimenti sono stati scartati: vedi sotto.' : '');
     } else {
       mostraErrore(r.errore === 'chiave' ? 'Chiave errata: controlla le impostazioni (⚙️).' : 'Errore dello script: ' + r.errore);
     }
@@ -211,16 +241,21 @@ $('tipi').onclick = (e) => {
   if (!scelto) return;
   tipo = scelto;
   categoria = tipo === 'entrata' ? '💶 Entrate' : null;
+  natura = null;
   disegna();
+};
+$('nature').onclick = (e) => {
+  if (e.target.dataset.natura) { natura = e.target.dataset.natura; disegna(); }
 };
 $('versi').onclick = (e) => {
   if (e.target.dataset.verso) { verso = e.target.dataset.verso; disegna(); }
 };
 $('importo').oninput = () => { $('conferma').disabled = !pronto(); };
 $('conferma').onclick = conferma;
+$('indietro').onclick = annullaUltimoMovimento;
 $('annulla').onclick = () => {
   $('fatto').hidden = true;
-  if (Date.now() >= ultimo.nonPrima) return mostraErrore('Troppo tardi per annullare: il movimento è già partito.');
+  if (Date.now() >= ultimo.nonPrima) return mostraErrore('Troppo tardi: usa «↶ Annulla ultimo».');
   elimina(ultimo.id);
 };
 
@@ -244,7 +279,7 @@ document.addEventListener('visibilitychange', () => {
   salva('coda', carica('coda', []).map((v) => ({ ...v, nonPrima: 0 })));
   if (ultimo) ultimo.nonPrima = 0;
   $('fatto').hidden = true;
-  if (daInviare(carica('coda', []), Date.now()).length) invia(true);
+  if (daInviare(carica('coda', []), Date.now()).length || carica('daAnnullare', []).length) invia(true);
 });
 
 navigator.storage?.persist?.();
