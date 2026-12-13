@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b6b45">
+<title>Contanti</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { color-scheme: light dark; --sfondo: #fff; --testo: #15201a; --tenue: #5c6b62; --bordo: #cbd5cf; --verde: #1b6b45; --rosso: #b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --sfondo: #101512; --testo: #e8eee9; --tenue: #9dada2; --bordo: #33403a; --rosso: #ff8a80; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 12px 0; background: var(--sfondo); color: var(--testo); font: 16px system-ui, sans-serif; max-width: 480px; margin-inline: auto; }
+  header { display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  #attesa, .tenue { color: var(--tenue); font-size: 14px; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; min-height: 44px; }
+  button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .scelta { display: flex; gap: 6px; margin-top: 10px; }
+  .scelta button { flex: 1; }
+  input { font: inherit; color: inherit; background: transparent; border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; }
+  #importo { font-size: 40px; text-align: center; margin-top: 10px; }
+  #categorie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  #categorie button { font-size: 13px; padding: 6px 4px; min-height: 52px; }
+  #nota { margin-top: 10px; }
+  .basso { position: sticky; bottom: 0; background: var(--sfondo); padding: 10px 0; }
+  #conferma { width: 100%; font-size: 20px; font-weight: 600; background: var(--verde); border-color: var(--verde); color: #fff; min-height: 56px; }
+  #conferma:disabled { opacity: .4; }
+  #fatto { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  #errore { color: var(--rosso); margin: 8px 0 0; }
+  ul { list-style: none; padding: 0; margin: 8px 0 24px; }
+  li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordo); font-size: 14px; }
+  li button { width: 100%; text-align: left; color: var(--rosso); border-color: var(--rosso); }
+  dialog { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 420px); }
+  dialog label { display: block; margin-bottom: 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Contanti: <span id="saldo">—</span></h1>
+  <span id="attesa"></span>
+  <button id="ingranaggio" type="button" aria-label="Impostazioni">⚙️</button>
+</header>
+<p id="errore" role="alert" hidden></p>
+
+<div class="scelta" role="group" aria-label="Tipo di movimento" id="tipi">
+  <button type="button" data-tipo="uscita">Uscita</button>
+  <button type="button" data-tipo="entrata">Entrata</button>
+  <button type="button" data-tipo="trasferimento">Prelievo / Versamento</button>
+</div>
+<input id="importo" inputmode="decimal" placeholder="0,00 €" aria-label="Importo in euro" autocomplete="off">
+<div id="categorie" role="group" aria-label="Categoria"></div>
+<div class="scelta" role="group" aria-label="Verso" id="versi" hidden>
+  <button type="button" data-verso="prelievo">Prelievo (+ contanti)</button>
+  <button type="button" data-verso="versamento">Versamento (− contanti)</button>
+</div>
+<input id="nota" maxlength="200" placeholder="Nota (facoltativa)" aria-label="Nota" autocomplete="off">
+
+<div class="basso">
+  <div id="fatto" role="status" hidden><span id="fatto-testo"></span><button id="annulla" type="button">Annulla</button></div>
+  <button id="conferma" type="button" disabled>CONFERMA</button>
+</div>
+
+<h2 class="tenue">Ultimi movimenti</h2>
+<ul id="ultimi"></ul>
+
+<dialog id="impostazioni">
+  <form method="dialog" id="modulo">
+    <label>Indirizzo dello script <input id="url" type="url" required pattern="https://script\.google\.com/.+" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label>Chiave segreta <input id="chiave" type="password" required autocomplete="off"></label>
+    <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button></div>
+  </form>
+</dialog>
+
+<script src="logic.js"></script>
+<script>
+const ANNULLA_MS = 5000;
+const $ = (id) => document.getElementById(id);
+// Prefisso: su github.io lo spazio è condiviso con gli altri tuoi siti.
+const carica = (nome, se) => JSON.parse(localStorage.getItem('contanti.' + nome)) ?? se;
+const salva = (nome, valore) => localStorage.setItem('contanti.' + nome, JSON.stringify(valore));
+const euro = (n) => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+
+let tipo = 'uscita', verso = 'prelievo', categoria = null;
+let ultimo = null, timerFatto = null, inCorso = false, ripeti = false;
+
+const trasferimento = () => tipo === 'trasferimento';
+const pronto = () => parseImporto($('importo').value) !== null && (trasferimento() || categoria !== null);
+
+function premuti(contenitore, attributo, valore) {
+  for (const b of $(contenitore).children) b.setAttribute('aria-pressed', b.dataset[attributo] === valore);
+}
+
+function mostraErrore(testo) {
+  $('errore').textContent = testo || '';
+  $('errore').hidden = !testo;
+}
+
+function disegna() {
+  const coda = carica('coda', []);
+  const storico = carica('storico', []);
+  const saldo = carica('saldo', null);
+  $('saldo').textContent = saldo === null ? '—' : euro(saldoMostrato(saldo, coda));
+  const inAttesa = coda.filter((v) => !v.errore).length;
+  $('attesa').textContent = inAttesa ? `${inAttesa} da inviare` : '';
+
+  premuti('tipi', 'tipo', tipo);
+  premuti('versi', 'verso', verso);
+  $('versi').hidden = !trasferimento();
+  $('categorie').hidden = trasferimento();
+  // "Più usate" per tipo: i prelievi non devono spingere in cima "Trasferimenti" tra le uscite.
+  $('categorie').replaceChildren(...ordinaCategorie(CATEGORIE, storico.filter((m) => m.tipo === tipo)).map((c) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = c;
+    b.setAttribute('aria-pressed', c === categoria);
+    b.onclick = () => { categoria = c; disegna(); };
+    return b;
+  }));
+  $('conferma').disabled = !pronto();
+
+  const descrivi = (m) => `${m.data.slice(8, 10)}/${m.data.slice(5, 7)} ${m.nota || m.categoria}`;
+  const scartati = coda.filter((v) => v.errore).map((v) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = `Scartato (${v.errore}): ${descrivi(v)} ${euro(v.importo)}. Tocca per eliminare.`;
+    b.onclick = () => { if (confirm('Eliminare questo movimento?')) elimina(v.id); };
+    li.append(b);
+    return li;
+  });
+  const attesa = new Set(coda.map((v) => v.id));
+  const scartatiId = new Set(coda.filter((v) => v.errore).map((v) => v.id));
+  const righe = storico.filter((m) => !scartatiId.has(m.id)).slice(0, 10).map((m) => {
+    const li = document.createElement('li');
+    const a = document.createElement('span');
+    const b = document.createElement('span');
+    a.textContent = descrivi(m) + (attesa.has(m.id) ? ' · in attesa' : '');
+    b.textContent = (delta(m) > 0 ? '+' : '−') + euro(m.importo);
+    li.append(a, b);
+    return li;
+  });
+  $('ultimi').replaceChildren(...scartati, ...righe);
+}
+
+function elimina(id) {
+  salva('coda', carica('coda', []).filter((v) => v.id !== id));
+  salva('storico', carica('storico', []).filter((m) => m.id !== id));
+  if (!carica('coda', []).some((v) => v.errore)) mostraErrore('');
+  disegna();
+}
+
+function conferma() {
+  if (!pronto()) return;
+  const m = creaMovimento(
+    { tipo: trasferimento() ? verso : tipo, categoria, importo: parseImporto($('importo').value), nota: $('nota').value },
+    new Date(), crypto.randomUUID());
+  ultimo = { ...m, nonPrima: Date.now() + ANNULLA_MS };
+  salva('coda', [...carica('coda', []), ultimo]);
+  salva('storico', [m, ...carica('storico', [])].slice(0, 200));
+
+  $('importo').value = '';
+  $('nota').value = '';
+  categoria = tipo === 'entrata' ? '💶 Entrate' : null;
+  document.activeElement.blur();
+
+  $('fatto-testo').textContent = `Salvato: ${euro(m.importo)}`;
+  $('fatto').hidden = false;
+  clearTimeout(timerFatto);
+  timerFatto = setTimeout(() => { $('fatto').hidden = true; }, ANNULLA_MS);
+  setTimeout(() => invia(), ANNULLA_MS + 100);
+  disegna();
+}
+
+// Invia la coda. `subito` salta l'attesa di "Annulla" (l'app sta andando in secondo piano).
+async function invia(subito = false) {
+  const config = carica('config', null);
+  if (!config) return;
+  if (inCorso) { ripeti = true; return; }
+  inCorso = true;
+  const lotto = daInviare(carica('coda', []), subito ? Infinity : Date.now())
+    .map(({ nonPrima, errore, ...m }) => m);
+  try {
+    const risposta = await fetch(config.url, {
+      method: 'POST',
+      body: JSON.stringify({ chiave: config.chiave, movimenti: lotto }), // niente intestazioni: Apps Script non fa il preflight
+      keepalive: subito,
+      signal: AbortSignal.timeout(30000),
+    });
+    const r = await risposta.json();
+    if (r.ok) {
+      salva('coda', dopoInvio(carica('coda', []), r.salvati, r.scartati));
+      salva('saldo', r.saldo);
+      mostraErrore(r.scartati.length ? 'Alcuni movimenti sono stati scartati: vedi sotto.' : '');
+    } else {
+      mostraErrore(r.errore === 'chiave' ? 'Chiave errata: controlla le impostazioni (⚙️).' : 'Errore dello script: ' + r.errore);
+    }
+  } catch {
+    mostraErrore(navigator.onLine ? 'Non inviato: lo script non risponde. Riprovo alla prossima apertura.' : '');
+  } finally {
+    inCorso = false;
+    disegna();
+    if (ripeti) { ripeti = false; invia(); }
+  }
+}
+
+$('tipi').onclick = (e) => {
+  const scelto = e.target.dataset.tipo;
+  if (!scelto) return;
+  tipo = scelto;
+  categoria = tipo === 'entrata' ? '💶 Entrate' : null;
+  disegna();
+};
+$('versi').onclick = (e) => {
+  if (e.target.dataset.verso) { verso = e.target.dataset.verso; disegna(); }
+};
+$('importo').oninput = () => { $('conferma').disabled = !pronto(); };
+$('conferma').onclick = conferma;
+$('annulla').onclick = () => {
+  $('fatto').hidden = true;
+  if (Date.now() >= ultimo.nonPrima) return mostraErrore('Troppo tardi per annullare: il movimento è già partito.');
+  elimina(ultimo.id);
+};
+
+$('ingranaggio').onclick = () => {
+  const config = carica('config', {});
+  $('url').value = config.url || '';
+  $('chiave').value = config.chiave || '';
+  $('impostazioni').showModal();
+};
+$('impostazioni').onclose = () => {
+  if ($('impostazioni').returnValue !== 'ok') return;
+  salva('config', { url: $('url').value.trim(), chiave: $('chiave').value.trim() });
+  mostraErrore('');
+  invia();
+};
+
+addEventListener('online', () => invia());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') return invia();
+  // Chi esce dall'app non annulla più: parte tutto adesso, perché in secondo piano i timer si fermano.
+  salva('coda', carica('coda', []).map((v) => ({ ...v, nonPrima: 0 })));
+  if (ultimo) ultimo.nonPrima = 0;
+  $('fatto').hidden = true;
+  if (daInviare(carica('coda', []), Date.now()).length) invia(true);
+});
+
+navigator.storage?.persist?.();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+disegna();
+if (carica('config', null)) invia();
+else $('ingranaggio').click();
+</script>
+</body>
+</html>
