@@ -9,6 +9,14 @@ const CATEGORIE = [
   '🧾 Commissioni e tasse', '💶 Entrate', '💝 Entrate regali', TRASFERIMENTI, '❓ Altro',
 ];
 
+// Proposta per le uscite; si può cambiare nell'app. Stessa regola di gas/Logic.gs (lo controlla un test).
+const BISOGNI = [
+  '🛒 Spesa alimentare', '🚗 Auto e camper', '🚆 Trasporti', '🏠 Casa e bollette',
+  '🎓 Università', '💊 Salute', '🐾 Animali', '🧾 Commissioni e tasse',
+];
+const naturaPredefinita = (categoria) =>
+  (categoria === '❓ Altro' ? 'sconosciuto' : BISOGNI.includes(categoria) ? 'bisogno' : 'desiderio');
+
 const centesimi = (n) => Math.round(n * 100) / 100;
 
 function parseImporto(testo) {
@@ -26,7 +34,7 @@ function isoLocale(data) {
     `${fuso < 0 ? '-' : '+'}${due(fuso / 60)}:${due(fuso % 60)}`;
 }
 
-function creaMovimento({ tipo, categoria, importo, nota }, adesso, id) {
+function creaMovimento({ tipo, categoria, importo, nota, natura }, adesso, id) {
   const trasferimento = tipo === 'prelievo' || tipo === 'versamento';
   return {
     id,
@@ -35,14 +43,33 @@ function creaMovimento({ tipo, categoria, importo, nota }, adesso, id) {
     categoria: trasferimento ? TRASFERIMENTI : categoria,
     importo,
     nota: String(nota).replace(/[\r\n]+/g, ' ').trim().slice(0, 200),
+    natura: tipo === 'uscita' ? natura || naturaPredefinita(categoria) : '',
   };
 }
 
 const delta = (m) => (m.tipo === 'entrata' || m.tipo === 'prelievo' ? m.importo : -m.importo);
 
 // Gli scartati non sono nel CSV e non ci finiranno: non contano nel saldo.
-const saldoMostrato = (saldoServer, coda) =>
-  centesimi(coda.filter((v) => !v.errore).reduce((s, v) => s + delta(v), saldoServer));
+// Gli annullati `contato` sono ancora dentro il saldo ricevuto, finché lo script non risponde.
+const saldoMostrato = (saldoServer, coda, daAnnullare = []) =>
+  centesimi(daAnnullare.filter((v) => v.contato).reduce((s, v) => s - delta(v),
+    coda.filter((v) => !v.errore).reduce((s, v) => s + delta(v), saldoServer)));
+
+// Toglie l'ultimo movimento registrato. Se può essere già partito, va detto anche allo script.
+function annullaUltimo({ coda, storico, daAnnullare }, adesso) {
+  const [m, ...resto] = storico;
+  const voce = coda.find((v) => v.id === m.id);
+  const partito = !voce || (!voce.errore && voce.nonPrima <= adesso);
+  return {
+    coda: coda.filter((v) => v.id !== m.id),
+    storico: resto,
+    daAnnullare: partito ? [...daAnnullare, { ...m, contato: !voce }] : daAnnullare,
+  };
+}
+
+const dopoAnnullamenti = (daAnnullare, salvati, annullati) => daAnnullare
+  .filter((v) => !annullati.includes(v.id))
+  .map((v) => (salvati.includes(v.id) ? { ...v, contato: true } : v));
 
 const daInviare = (coda, adesso) => coda.filter((v) => !v.errore && v.nonPrima <= adesso);
 
@@ -62,6 +89,6 @@ function ordinaCategorie(categorie, storico) {
 if (typeof module !== 'undefined') {
   module.exports = {
     CATEGORIE, parseImporto, isoLocale, creaMovimento, delta,
-    saldoMostrato, daInviare, dopoInvio, ordinaCategorie,
+    saldoMostrato, daInviare, dopoInvio, ordinaCategorie, annullaUltimo, dopoAnnullamenti, naturaPredefinita,
   };
 }
