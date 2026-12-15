@@ -6,7 +6,7 @@ const CATEGORIE = [
   '🛒 Spesa alimentare', '🍕 Ristoranti e bar', '🚗 Auto e camper', '🚆 Trasporti', '🛩️ Volo',
   '🏠 Casa e bollette', '📱 Abbonamenti', '🎓 Università', '📚 Libri e media', '🎮 Videogiochi',
   '👕 Abbigliamento', '💊 Salute', '🐾 Animali', '🎁 Regali', '🏋️ Sport', '✈️ Viaggi', '🎟️ Svago',
-  '🧾 Commissioni e tasse', '💶 Entrate', '💝 Entrate regali', TRASFERIMENTI, '❓ Altro',
+  '🧾 Commissioni e tasse', '💶 Entrate', '💝 Entrate regali', '🤝 Rimborsi', TRASFERIMENTI, '❓ Altro',
 ];
 
 // Proposta per le uscite; si può cambiare nell'app. Stessa regola di gas/Logic.gs (lo controlla un test).
@@ -86,9 +86,54 @@ function ordinaCategorie(categorie, storico) {
   return [...categorie].sort((a, b) => (usi[b] || 0) - (usi[a] || 0));
 }
 
+// Ogni tipo di movimento mostra solo le sue categorie.
+const DI_ENTRATA = ['💶 Entrate', '💝 Entrate regali', '🤝 Rimborsi', '❓ Altro'];
+const categorieDi = (tipo) => (tipo === 'entrata' ? DI_ENTRATA
+  : CATEGORIE.filter((c) => c === '❓ Altro' || (c !== TRASFERIMENTI && !DI_ENTRATA.includes(c))));
+
+// ---- Debiti amici ----
+const SPUNTA_MS = 30000; // quanto una spunta si può annullare prima di partire
+
+// Parti uguali, al centesimo. Stessa regola di gas/Logic.gs.
+const quota = (totale, parti) => Math.round(totale * 100 / parti) / 100;
+
+// `persone` sono { id } (già su Notion) o { nome } (da creare); lancia un Error con il messaggio da mostrare.
+function creaDebito({ nome, totale, persone, io }, giorno, id) {
+  const pulito = String(nome).replace(/[\r\n]+/g, ' ').trim().slice(0, 100);
+  if (!pulito) throw new Error('Scrivi il nome dell’evento.');
+  const importo = parseImporto(totale);
+  if (importo === null) throw new Error('Scrivi l’importo totale.');
+  if (!persone.length) throw new Error('Scegli chi ti deve i soldi.');
+  return { id, nome: pulito, totale: importo, persone, io: !!io, giorno };
+}
+
+// I debiti aperti per amico o per evento. Quelli spuntati non contano nel totale, e spariscono quando partono.
+function gruppiDebiti(debiti, per, spunte = [], adesso = 0) {
+  const attese = new Map(spunte.map((s) => [s.id, s.nonPrima]));
+  const gruppi = new Map();
+  for (const d of debiti) {
+    if (attese.has(d.id) && attese.get(d.id) <= adesso) continue;
+    const titolo = per === 'amico' ? d.chi : d.cosa;
+    const g = gruppi.get(titolo) || { titolo, totale: 0, data: '', voci: [] };
+    if (!attese.has(d.id)) g.totale = centesimi(g.totale + d.importo);
+    if (d.data > g.data) g.data = d.data;
+    g.voci.push(d);
+    gruppi.set(titolo, g);
+  }
+  // per amico in ordine alfabetico, per evento dal più recente
+  return [...gruppi.values()].sort((a, b) => (per === 'evento' && b.data.localeCompare(a.data)) || a.titolo.localeCompare(b.titolo, 'it'));
+}
+
+// Le spunte arrivate su Notion, che riletto subito può ancora dare la riga dov'era prima.
+function spostati(debiti, rimborsati, arrivate) {
+  const pagati = new Set(arrivate.filter((s) => !s.riapri).map((s) => s.id));
+  const riaperti = new Set(arrivate.filter((s) => s.riapri).map((s) => s.id));
+  return { debiti: debiti.filter((d) => !pagati.has(d.id)), rimborsati: rimborsati.filter((d) => !riaperti.has(d.id)) };
+}
+
 if (typeof module !== 'undefined') {
   module.exports = {
-    CATEGORIE, parseImporto, isoLocale, creaMovimento, delta,
+    categorieDi, SPUNTA_MS, quota, creaDebito, gruppiDebiti, spostati, CATEGORIE, parseImporto, isoLocale, creaMovimento, delta,
     saldoMostrato, daInviare, dopoInvio, ordinaCategorie, annullaUltimo, dopoAnnullamenti, naturaPredefinita,
   };
 }

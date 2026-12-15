@@ -4,37 +4,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1b6b45">
-<title>Contanti</title>
+<title>Granino</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192-v4.png">
+<link rel="icon" href="icon-192-granino.png">
 <style>
   :root { color-scheme: light dark; --sfondo: #fff; --testo: #15201a; --tenue: #5c6b62; --bordo: #cbd5cf; --verde: #1b6b45; --rosso: #b3261e; }
   @media (prefers-color-scheme: dark) { :root { --sfondo: #101512; --testo: #e8eee9; --tenue: #9dada2; --bordo: #33403a; --rosso: #ff8a80; } }
   * { box-sizing: border-box; }
+  [data-tipo="uscita"] { --accento: #b4471f; }
+  [data-tipo="entrata"] { --accento: #1b6b45; }
+  [data-tipo="trasferimento"] { --accento: #2a5f9e; }
+  [data-tipo="debiti"] { --accento: #7b3fb5; }
   body { margin: 0; padding: 12px 12px 0; background: var(--sfondo); color: var(--testo); font: 16px system-ui, sans-serif; max-width: 480px; margin-inline: auto; }
   header { display: flex; align-items: center; gap: 12px; }
   header h1 { font-size: 20px; margin: 0; flex: 1; }
   #attesa, .tenue { color: var(--tenue); font-size: 14px; }
   button { font: inherit; color: inherit; background: none; border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; min-height: 44px; }
-  button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+  button[aria-pressed="true"] { background: var(--accento, var(--verde)); border-color: var(--accento, var(--verde)); color: #fff; }
   .scelta { display: flex; gap: 6px; margin-top: 10px; }
-  .scelta button { flex: 1; }
-  input { font: inherit; color: inherit; background: transparent; border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; }
-  #importo { font-size: 40px; text-align: center; margin-top: 10px; }
-  #categorie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
-  #categorie button { font-size: 13px; padding: 6px 4px; min-height: 52px; }
-  #nota { margin-top: 10px; }
+  .scelta button { flex: 1; min-width: 0; }
+  input { font: inherit; color: inherit; background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; }
+  #tipi button { font-size: 13px; line-height: 1.5; font-weight: 600; padding: 6px 2px; min-height: 58px; border: 2px solid var(--accento); border-bottom-width: 6px; background: color-mix(in srgb, var(--accento) 12%, var(--sfondo)); }
+  #tipi button[aria-pressed="true"] { background: var(--accento); }
+  #movimento, #nuovo { counter-reset: passo; }
+  .blocco { counter-increment: passo; margin-top: 10px; padding: 8px 10px 10px; border: 1px solid color-mix(in srgb, var(--accento) 45%, var(--sfondo)); border-left: 7px solid var(--accento); border-radius: 12px; background: color-mix(in srgb, var(--accento) 9%, var(--sfondo)); }
+  .blocco h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--accento); }
+  .blocco h3::before { content: counter(passo); display: inline-block; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--accento); color: #fff; text-align: center; line-height: 20px; }
+  @media (prefers-color-scheme: dark) { .blocco h3 { color: color-mix(in srgb, var(--accento) 45%, #fff); } }
+  #importo { font-size: 40px; text-align: center; }
+  #categorie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  #categorie button { font-size: 13px; padding: 6px 4px; min-height: 52px; background: var(--sfondo); }
+  #categorie button[aria-pressed="true"] { background: var(--accento); }
+  #versi { margin-top: 0; }
+  #versi button { background: var(--sfondo); }
+  #versi button[aria-pressed="true"] { background: var(--accento); }
   .basso { position: sticky; bottom: 0; background: var(--sfondo); padding: 10px 0; }
   #nature { margin: 0 0 8px; }
   #nature button { padding: 6px 2px; font-size: 14px; }
-  #conferma { width: 100%; font-size: 20px; font-weight: 600; background: var(--verde); border-color: var(--verde); color: #fff; min-height: 56px; }
+  #conferma { width: 100%; font-size: 19px; font-weight: 700; background: var(--accento); border-color: var(--accento); color: #fff; min-height: 56px; }
   #conferma:disabled { opacity: .4; }
   #fatto { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  #errore { color: var(--rosso); margin: 8px 0 0; }
+  #errore { color: var(--rosso); margin: 8px 0 0; overflow-wrap: anywhere; }
   .titolo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   ul { list-style: none; padding: 0; margin: 8px 0 24px; }
   li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bordo); font-size: 14px; }
   li button { width: 100%; text-align: left; color: var(--rosso); border-color: var(--rosso); }
+  #nuovo { margin-top: 10px; border: 2px solid var(--accento); border-radius: 12px; padding: 0 10px; }
+  #nuovo[open] { padding-bottom: 10px; }
+  #nuovo summary { padding: 14px 0; font-weight: 700; }
+  #nuovo .blocco:first-of-type { margin-top: 0; }
+  #totale { font-size: 22px; text-align: center; }
+  #persone { display: flex; flex-wrap: wrap; gap: 6px; max-height: 200px; overflow-y: auto; margin-top: 8px; }
+  #persone button { font-size: 14px; padding: 4px 12px; border-radius: 22px; background: var(--sfondo); }
+  #persone button[aria-pressed="true"] { background: var(--accento); }
+  #conto-quote { margin: 8px 0 0; font-weight: 600; }
+  #ti-devono { margin: 12px 0 0; font-size: 18px; font-weight: 700; }
+  .azione { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 4px 4px 4px 10px; border-radius: 10px; background: var(--testo); color: var(--sfondo); font-size: 14px; position: sticky; top: 4px; z-index: 1; }
+  .azione span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .azione button { flex: none; font-weight: 700; border-color: var(--sfondo); }
+  #elenco-debiti li { align-items: center; min-height: 48px; margin-bottom: 6px; padding: 2px 10px 2px 6px; border: 1px solid var(--bordo); border-left: 7px solid var(--accento); border-radius: 10px; }
+  #ordine button { font-size: 14px; padding: 8px 2px; }
+  #elenco-debiti li.testa { min-height: 0; border: 0; padding: 10px 2px 0; margin-bottom: 4px; font-weight: 700; font-size: 15px; color: var(--accento); }
+  @media (prefers-color-scheme: dark) { #elenco-debiti li.testa { color: color-mix(in srgb, var(--accento) 45%, #fff); } }
+  #elenco-debiti .tondo { flex: none; width: 44px; border-radius: 50%; padding: 0; text-align: center; color: inherit; border-color: var(--bordo); }
+  #elenco-debiti .cosa { flex: 1; min-width: 0; }
+  #elenco-debiti .cosa small { display: block; color: var(--tenue); }
+  #elenco-debiti .fatta .cosa, #elenco-debiti .fatta b { text-decoration: line-through; color: var(--tenue); }
+  #elenco-debiti .fatta .tondo { background: var(--accento); border-color: var(--accento); color: #fff; }
   dialog { background: var(--sfondo); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; width: min(92vw, 420px); }
   dialog label { display: block; margin-bottom: 10px; }
   [hidden] { display: none !important; }
@@ -42,24 +78,68 @@
 </head>
 <body>
 <header>
-  <h1>Contanti: <span id="saldo">—</span></h1>
+  <h1>Granino: <span id="saldo">—</span></h1>
   <span id="attesa"></span>
   <button id="ingranaggio" type="button" aria-label="Impostazioni">⚙️</button>
 </header>
 <p id="errore" role="alert" hidden></p>
 
-<div class="scelta" role="group" aria-label="Tipo di movimento" id="tipi">
-  <button type="button" data-tipo="uscita">Uscita</button>
-  <button type="button" data-tipo="entrata">Entrata</button>
-  <button type="button" data-tipo="trasferimento">Prelievo / Versamento</button>
+<div class="scelta" role="group" aria-label="Cosa segni" id="tipi">
+  <button type="button" data-tipo="uscita">💸<br>Uscita</button>
+  <button type="button" data-tipo="entrata">💰<br>Entrata</button>
+  <button type="button" data-tipo="trasferimento">🔁<br>Trasferisci</button>
+  <button type="button" data-tipo="debiti">🤝<br>Debiti</button>
 </div>
-<input id="importo" inputmode="decimal" placeholder="0,00 €" aria-label="Importo in euro" autocomplete="off">
-<div id="categorie" role="group" aria-label="Categoria"></div>
-<div class="scelta" role="group" aria-label="Verso" id="versi" hidden>
-  <button type="button" data-verso="prelievo">Prelievo (+ contanti)</button>
-  <button type="button" data-verso="versamento">Versamento (− contanti)</button>
+
+<div id="movimento">
+  <section class="blocco">
+    <h3>Importo</h3>
+    <input id="importo" inputmode="decimal" placeholder="0,00 €" aria-label="Importo in euro" autocomplete="off">
+  </section>
+  <section class="blocco" id="blocco-categorie">
+    <h3>Categoria</h3>
+    <div id="categorie" role="group" aria-label="Categoria"></div>
+  </section>
+  <section class="blocco" id="blocco-versi">
+    <h3>Prelievo o versamento</h3>
+    <div class="scelta" role="group" aria-label="Verso" id="versi">
+      <button type="button" data-verso="prelievo">Prelievo (+ contanti)</button>
+      <button type="button" data-verso="versamento">Versamento (− contanti)</button>
+    </div>
+  </section>
+  <section class="blocco">
+    <h3>Nota</h3>
+    <input id="nota" maxlength="200" placeholder="Nota (facoltativa)" aria-label="Nota" autocomplete="off">
+  </section>
 </div>
-<input id="nota" maxlength="200" placeholder="Nota (facoltativa)" aria-label="Nota" autocomplete="off">
+
+<div id="debiti" hidden>
+  <details id="nuovo">
+    <summary>➕ Nuovo debito di gruppo</summary>
+    <section class="blocco">
+      <h3>Evento</h3>
+      <input id="d-nome" maxlength="100" placeholder="Es. regalo per Sofia" aria-label="Nome dell’evento" autocomplete="off">
+    </section>
+    <section class="blocco">
+      <h3>Importo totale</h3>
+      <input id="d-totale" inputmode="decimal" placeholder="0,00 €" aria-label="Importo totale in euro" autocomplete="off">
+    </section>
+    <section class="blocco">
+      <h3>Chi divide</h3>
+      <input id="d-cerca" maxlength="100" placeholder="Cerca o aggiungi una persona" aria-label="Cerca o aggiungi una persona" autocomplete="off">
+      <div id="persone" role="group" aria-label="Chi divide"></div>
+      <p id="conto-quote" aria-live="polite"></p>
+    </section>
+  </details>
+  <div class="azione" role="status" hidden><span></span><button type="button">↶ Annulla</button></div>
+  <p id="ti-devono"></p>
+  <div class="scelta" role="group" aria-label="Ordina i debiti" id="ordine">
+    <button type="button" data-per="amico">Per amico</button>
+    <button type="button" data-per="evento">Per evento</button>
+    <button type="button" data-per="rimborsati">✅ Rimborsati</button>
+  </div>
+  <ul id="elenco-debiti"></ul>
+</div>
 
 <div class="basso">
   <div class="scelta" role="group" aria-label="Natura" id="nature" hidden>
@@ -71,8 +151,10 @@
   <button id="conferma" type="button" disabled>CONFERMA</button>
 </div>
 
+<div id="storia">
 <div class="titolo"><h2 class="tenue">Ultimi movimenti</h2><button id="indietro" type="button" hidden>↶ Annulla ultimo</button></div>
 <ul id="ultimi"></ul>
+</div>
 
 <dialog id="impostazioni">
   <form method="dialog" id="modulo">
@@ -92,10 +174,37 @@ const salva = (nome, valore) => localStorage.setItem('contanti.' + nome, JSON.st
 const euro = (n) => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
 
 let tipo = 'uscita', verso = 'prelievo', categoria = null, natura = null; // null = proposta dalla categoria
-let ultimo = null, timerFatto = null, inCorso = false, ripeti = false;
+let ultimo = null, timerFatto = null, timerSpunte = null, inCorso = false, ripeti = false;
+let io = false, scelti = [], per = carica('per', 'amico'); // chi divide: { id, nome } oppure solo { nome }
 
 const trasferimento = () => tipo === 'trasferimento';
-const pronto = () => parseImporto($('importo').value) !== null && (trasferimento() || categoria !== null);
+const debito = () => tipo === 'debiti';
+const chiave = (p) => p.id || p.nome.toLowerCase();
+const campiDebito = () => ({
+  nome: $('d-nome').value, totale: $('d-totale').value, io,
+  persone: scelti.map((p) => (p.id ? { id: p.id } : { nome: p.nome })),
+});
+
+function pronto() {
+  if (!debito()) return parseImporto($('importo').value) !== null && (trasferimento() || categoria !== null);
+  try {
+    creaDebito(campiDebito(), giornoDiOggi(), 'x');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const giornoDiOggi = () => isoLocale(new Date()).slice(0, 10);
+
+function bottone(nome, premuto, tocca) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = nome;
+  b.setAttribute('aria-pressed', premuto);
+  b.onclick = tocca;
+  return b;
+}
 
 function premuti(contenitore, attributo, valore) {
   for (const b of $(contenitore).children) b.setAttribute('aria-pressed', b.dataset[attributo] === valore);
@@ -112,26 +221,25 @@ function disegna() {
   const saldo = carica('saldo', null);
   const daAnnullare = carica('daAnnullare', []);
   $('saldo').textContent = saldo === null ? '—' : euro(saldoMostrato(saldo, coda, daAnnullare));
-  const inAttesa = coda.filter((v) => !v.errore).length + daAnnullare.length;
+  const inAttesa = coda.filter((v) => !v.errore).length + daAnnullare.length
+    + carica('eventi', []).filter((v) => !v.errore).length + carica('spunte', []).length;
   $('indietro').hidden = !storico.length;
   $('attesa').textContent = inAttesa ? `${inAttesa} da inviare` : '';
 
   premuti('tipi', 'tipo', tipo);
+  document.body.dataset.tipo = tipo;
+  $('movimento').hidden = $('storia').hidden = debito();
+  $('debiti').hidden = !debito();
+  $('blocco-versi').hidden = !trasferimento();
+  $('blocco-categorie').hidden = trasferimento();
   premuti('versi', 'verso', verso);
-  $('versi').hidden = !trasferimento();
   $('nature').hidden = tipo !== 'uscita' || categoria === null;
   premuti('nature', 'natura', natura || naturaPredefinita(categoria));
-  $('categorie').hidden = trasferimento();
-  // "Più usate" per tipo: i prelievi non devono spingere in cima "Trasferimenti" tra le uscite.
-  $('categorie').replaceChildren(...ordinaCategorie(CATEGORIE, storico.filter((m) => m.tipo === tipo)).map((c) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = c;
-    b.setAttribute('aria-pressed', c === categoria);
-    b.onclick = () => { categoria = c; natura = null; disegna(); };
-    return b;
-  }));
-  $('conferma').disabled = !pronto();
+  // "Più usate" per tipo: ognuno mostra solo le sue categorie.
+  $('categorie').replaceChildren(...(debito() ? [] : ordinaCategorie(categorieDi(tipo), storico.filter((m) => m.tipo === tipo)))
+    .map((c) => bottone(c, c === categoria, () => { categoria = c; natura = null; disegna(); })));
+  disegnaBottone();
+  if (debito()) disegnaDebiti();
 
   const scartati = coda.filter((v) => v.errore).map((v) => {
     const li = document.createElement('li');
@@ -156,6 +264,128 @@ function disegna() {
   $('ultimi').replaceChildren(...scartati, ...righe);
 }
 
+function disegnaBottone() {
+  $('conferma').hidden = debito() && !$('nuovo').open;
+  $('conferma').textContent = { uscita: 'CONFERMA USCITA', entrata: 'CONFERMA ENTRATA', trasferimento: 'CONFERMA ' + verso.toUpperCase(), debiti: 'CREA I DEBITI' }[tipo];
+  $('conferma').disabled = !pronto();
+}
+
+function disegnaPersone() {
+  const note = carica('persone', []);
+  const scelta = new Set(scelti.map(chiave));
+  const cerca = $('d-cerca').value.trim();
+  const conDebiti = new Set(carica('debiti', []).map((d) => d.chi));
+  // prima gli scelti, poi chi ti deve già qualcosa, poi tutti in ordine alfabetico
+  const peso = (p) => (scelta.has(chiave(p)) ? 0 : conDebiti.has(p.nome) ? 1 : 2);
+  const tutti = [...scelti.filter((p) => !p.id), ...note]
+    .filter((p) => scelta.has(chiave(p)) || p.nome.toLowerCase().includes(cerca.toLowerCase()))
+    .sort((a, b) => peso(a) - peso(b) || a.nome.localeCompare(b.nome, 'it'));
+  const tocca = (p) => () => {
+    scelti = scelta.has(chiave(p)) ? scelti.filter((x) => chiave(x) !== chiave(p)) : [...scelti, p];
+    disegnaPersone();
+    disegnaBottone();
+  };
+  const nuovo = cerca && ![...note, ...scelti].some((p) => p.nome.toLowerCase() === cerca.toLowerCase());
+  $('persone').replaceChildren(
+    ...(nuovo ? [bottone('➕ Aggiungi «' + cerca + '»', false, () => {
+      scelti = [...scelti, { nome: cerca }];
+      $('d-cerca').value = '';
+      disegnaPersone();
+      disegnaBottone();
+    })] : []),
+    bottone('🙋 Me', io, () => { io = !io; disegnaPersone(); disegnaBottone(); }),
+    ...tutti.map((p) => bottone(p.nome, scelta.has(chiave(p)), tocca(p))));
+
+  const totale = parseImporto($('d-totale').value);
+  if (!scelti.length || totale === null) {
+    $('conto-quote').textContent = scelti.length ? '' : note.length ? 'Tocca chi ti deve i soldi.' : 'L’elenco delle persone arriva dopo il primo collegamento.';
+    return;
+  }
+  const parte = quota(totale, scelti.length + (io ? 1 : 0));
+  $('conto-quote').textContent = `${scelti.length === 1 ? '1 amico' : scelti.length + ' amici'} × ${euro(parte)}: ti tornano ${euro(Math.round(parte * scelti.length * 100) / 100)}`;
+}
+
+function disegnaDebiti() {
+  disegnaPersone();
+  premuti('ordine', 'per', per);
+  const pagati = per === 'rimborsati'; // storico per evento: il cerchio riapre il debito
+  const debiti = carica(pagati ? 'rimborsati' : 'debiti', null);
+  const spunte = carica('spunte', []);
+  const spuntate = new Set(spunte.map((s) => s.id));
+  const gruppi = gruppiDebiti(debiti || [], pagati ? 'evento' : per, spunte, Date.now());
+  const totale = gruppi.reduce((s, g) => s + g.totale, 0);
+  $('ti-devono').textContent = debiti === null ? 'Debiti non ancora letti da Notion.'
+    : pagati ? (gruppi.length ? 'Ti hanno ridato ' + euro(totale) : 'Ancora nessun rimborso.')
+    : gruppi.length ? 'Ti devono ' + euro(totale) : 'Nessuno ti deve niente.';
+
+  const barra = document.querySelector('#debiti .azione');
+  const ultima = spunte.filter((s) => s.nonPrima > Date.now()).at(-1);
+  barra.hidden = !ultima;
+  if (ultima) {
+    barra.firstElementChild.textContent = (ultima.riapri ? 'Di nuovo da incassare: ' : 'Spuntato: ') + ultima.nome;
+    barra.lastElementChild.onclick = () => { salva('spunte', carica('spunte', []).filter((s) => s.id !== ultima.id)); disegna(); };
+  }
+
+  const testa = (titolo, importo) => {
+    const li = document.createElement('li');
+    li.className = 'testa';
+    const a = document.createElement('span');
+    const b = document.createElement('span');
+    a.textContent = titolo;
+    b.textContent = importo;
+    li.append(a, b);
+    return li;
+  };
+  const giornoIt = (g) => g.split('-').reverse().join('/');
+  const inInvio = (pagati ? [] : carica('eventi', [])).map((e) => {
+    const li = document.createElement('li');
+    const testo = `${e.nome}: ${euro(e.totale)}, ${e.persone.length} amici`;
+    if (e.errore) {
+      li.append(bottone(`Non accettato (${e.errore}): ${testo}. Tocca per eliminare.`, false, () => {
+        if (confirm('Eliminare questo debito?')) { salva('eventi', carica('eventi', []).filter((x) => x.id !== e.id)); mostraErrore(''); disegna(); }
+      }));
+    } else li.textContent = '⏳ In invio · ' + testo;
+    return li;
+  });
+  $('elenco-debiti').replaceChildren(...inInvio, ...gruppi.flatMap((g) => [testa(g.titolo, euro(g.totale)), ...g.voci.map((d) => {
+    const li = document.createElement('li');
+    const fatta = spuntate.has(d.id);
+    const t = bottone(fatta ? '✓' : '', fatta, () => segna(d, pagati));
+    t.className = 'tondo';
+    t.setAttribute('aria-label', `${pagati ? 'Non pagato' : 'Pagato'}: ${d.chi}, ${d.cosa}`);
+    li.classList.toggle('fatta', fatta);
+    const cosa = document.createElement('span');
+    cosa.className = 'cosa';
+    cosa.textContent = per === 'amico' ? d.cosa : d.chi;
+    const quando = document.createElement('small');
+    quando.textContent = pagati ? (d.pagato ? 'pagato il ' + giornoIt(d.pagato) : 'pagato, giorno non segnato')
+      : d.data ? giornoIt(d.data) : '';
+    cosa.append(quando);
+    const quanto = document.createElement('b');
+    quanto.textContent = euro(d.importo);
+    li.append(t, cosa, quanto);
+    return li;
+  })]));
+}
+
+// Spunta, o ripensamento entro 30 secondi. Poi la riga sparisce e su Notion diventa «Fatto» con «Pagato il»
+// (dai rimborsati il contrario).
+function segna(d, riapri) {
+  const spunte = carica('spunte', []);
+  salva('spunte', spunte.some((s) => s.id === d.id)
+    ? spunte.filter((s) => s.id !== d.id)
+    : [...spunte, { id: d.id, giorno: giornoDiOggi(), ...(riapri && { riapri: true }), nome: `${d.chi} ${euro(d.importo)}`, nonPrima: Date.now() + SPUNTA_MS }]);
+  disegna();
+  programmaSpunte();
+}
+
+function programmaSpunte() {
+  clearTimeout(timerSpunte);
+  const attese = carica('spunte', []).map((s) => s.nonPrima).filter((t) => t > Date.now());
+  if (!attese.length) return;
+  timerSpunte = setTimeout(() => { disegna(); invia(); programmaSpunte(); }, Math.min(...attese) - Date.now() + 50);
+}
+
 const descrivi = (m) => `${m.data.slice(8, 10)}/${m.data.slice(5, 7)} ${m.nota || m.categoria}`;
 
 function annullaUltimoMovimento() {
@@ -177,8 +407,30 @@ function elimina(id) {
   disegna();
 }
 
+function mostraFatto(testo) {
+  $('fatto-testo').textContent = testo;
+  $('fatto').hidden = false;
+  clearTimeout(timerFatto);
+  timerFatto = setTimeout(() => { $('fatto').hidden = true; }, ANNULLA_MS);
+  setTimeout(() => invia(), ANNULLA_MS + 100);
+}
+
+function confermaDebito() {
+  const e = creaDebito(campiDebito(), giornoDiOggi(), crypto.randomUUID());
+  ultimo = { ...e, nonPrima: Date.now() + ANNULLA_MS };
+  salva('eventi', [...carica('eventi', []), ultimo]);
+  $('d-nome').value = $('d-totale').value = $('d-cerca').value = '';
+  scelti = [];
+  io = false;
+  $('nuovo').open = false;
+  document.activeElement.blur();
+  mostraFatto(`Salvato: ${e.persone.length} debiti per ${e.nome.slice(0, 30)}`);
+  disegna();
+}
+
 function conferma() {
   if (!pronto()) return;
+  if (debito()) return confermaDebito();
   const m = creaMovimento(
     { tipo: trasferimento() ? verso : tipo, categoria, importo: parseImporto($('importo').value), nota: $('nota').value, natura },
     new Date(), crypto.randomUUID());
@@ -192,11 +444,7 @@ function conferma() {
   natura = null;
   document.activeElement.blur();
 
-  $('fatto-testo').textContent = `Salvato: ${euro(m.importo)}`;
-  $('fatto').hidden = false;
-  clearTimeout(timerFatto);
-  timerFatto = setTimeout(() => { $('fatto').hidden = true; }, ANNULLA_MS);
-  setTimeout(() => invia(), ANNULLA_MS + 100);
+  mostraFatto(`Salvato: ${euro(m.importo)}`);
   disegna();
 }
 
@@ -209,10 +457,12 @@ async function invia(subito = false) {
   const annulla = carica('daAnnullare', []).map(({ contato, ...m }) => m);
   const lotto = daInviare(carica('coda', []), subito ? Infinity : Date.now())
     .map(({ nonPrima, errore, ...m }) => m);
+  const eventi = daInviare(carica('eventi', []), subito ? Infinity : Date.now()).map(({ nonPrima, errore, ...e }) => e);
+  const spunte = carica('spunte', []).filter((s) => subito || s.nonPrima <= Date.now()).map(({ nonPrima, nome, ...s }) => s);
   try {
     const risposta = await fetch(config.url, {
       method: 'POST',
-      body: JSON.stringify({ chiave: config.chiave, movimenti: lotto, annulla }), // niente intestazioni: Apps Script non fa il preflight
+      body: JSON.stringify({ chiave: config.chiave, movimenti: lotto, annulla, eventi, spunte }), // niente intestazioni: Apps Script non fa il preflight
       keepalive: subito,
       signal: AbortSignal.timeout(30000),
     });
@@ -221,9 +471,24 @@ async function invia(subito = false) {
       salva('coda', dopoInvio(carica('coda', []), r.salvati, r.scartati));
       salva('daAnnullare', dopoAnnullamenti(carica('daAnnullare', []), r.salvati, r.annullati ?? []));
       salva('saldo', r.saldo);
+      // Debiti: tolti dalla coda quelli arrivati; l'elenco nuovo, se c'è, sostituisce quello salvato.
+      if (r.eventiSalvati) {
+        salva('eventi', dopoInvio(carica('eventi', []), r.eventiSalvati, r.eventiScartati));
+        const chiuse = new Set([...r.spuntate, ...r.spunteRifiutate]);
+        salva('spunte', carica('spunte', []).filter((s) => !chiuse.has(s.id)));
+        const arrivate = spunte.filter((s) => r.spuntate.includes(s.id));
+        const liste = spostati(r.debiti ?? carica('debiti', []), r.rimborsati ?? carica('rimborsati', []), arrivate);
+        if (r.debiti || carica('debiti', null)) salva('debiti', liste.debiti);
+        if (r.rimborsati || carica('rimborsati', null)) salva('rimborsati', liste.rimborsati);
+        if (r.persone) salva('persone', r.persone);
+        if ((eventi.length && r.eventiSalvati.length) || arrivate.length) setTimeout(() => invia(), 4000); // le righe nuove compaiono un attimo dopo
+      }
       // Lo script vecchio ignora gli annullamenti: restano in coda finché non viene aggiornato.
       mostraErrore(annulla.length && !r.annullati ? 'Annullamento in attesa: lo script di Google va aggiornato (Nuova versione).'
-        : r.scartati.length ? 'Alcuni movimenti sono stati scartati: vedi sotto.' : '');
+        : !r.eventiSalvati ? 'Debiti: lo script di Google va aggiornato (Nuova versione).'
+        : r.erroreDebiti ? 'Debiti non aggiornati: ' + r.erroreDebiti.slice(0, 200)
+        : r.spunteRifiutate.length ? 'Una spunta non è stata accettata da Notion.'
+        : r.scartati.length || r.eventiScartati.length ? 'Qualcosa è stato scartato: vedi sotto.' : '');
     } else {
       mostraErrore(r.errore === 'chiave' ? 'Chiave errata: controlla le impostazioni (⚙️).' : 'Errore dello script: ' + r.errore);
     }
@@ -243,7 +508,15 @@ $('tipi').onclick = (e) => {
   categoria = tipo === 'entrata' ? '💶 Entrate' : null;
   natura = null;
   disegna();
+  if (debito()) invia(); // elenco fresco da Notion
 };
+$('ordine').onclick = (e) => {
+  if (e.target.dataset.per) { per = e.target.dataset.per; salva('per', per); disegna(); }
+};
+$('nuovo').ontoggle = () => disegnaBottone();
+$('d-cerca').oninput = () => disegnaPersone();
+$('d-totale').oninput = () => { disegnaPersone(); disegnaBottone(); };
+$('d-nome').oninput = () => disegnaBottone();
 $('nature').onclick = (e) => {
   if (e.target.dataset.natura) { natura = e.target.dataset.natura; disegna(); }
 };
@@ -255,8 +528,13 @@ $('conferma').onclick = conferma;
 $('indietro').onclick = annullaUltimoMovimento;
 $('annulla').onclick = () => {
   $('fatto').hidden = true;
-  if (Date.now() >= ultimo.nonPrima) return mostraErrore('Troppo tardi: usa «↶ Annulla ultimo».');
-  elimina(ultimo.id);
+  if (Date.now() >= ultimo.nonPrima) {
+    return mostraErrore(ultimo.persone ? 'Troppo tardi: cancella le righe su Notion, in «Debiti amici».' : 'Troppo tardi: usa «↶ Annulla ultimo».');
+  }
+  if (ultimo.persone) {
+    salva('eventi', carica('eventi', []).filter((x) => x.id !== ultimo.id));
+    disegna();
+  } else elimina(ultimo.id);
 };
 
 $('ingranaggio').onclick = () => {
@@ -274,17 +552,21 @@ $('impostazioni').onclose = () => {
 
 addEventListener('online', () => invia());
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') return invia();
+  if (document.visibilityState === 'visible') { disegna(); return invia(); }
   // Chi esce dall'app non annulla più: parte tutto adesso, perché in secondo piano i timer si fermano.
   salva('coda', carica('coda', []).map((v) => ({ ...v, nonPrima: 0 })));
+  salva('eventi', carica('eventi', []).map((v) => ({ ...v, nonPrima: 0 })));
+  salva('spunte', carica('spunte', []).map((v) => ({ ...v, nonPrima: 0 })));
   if (ultimo) ultimo.nonPrima = 0;
   $('fatto').hidden = true;
-  if (daInviare(carica('coda', []), Date.now()).length || carica('daAnnullare', []).length) invia(true);
+  if (daInviare(carica('coda', []), Date.now()).length || carica('daAnnullare', []).length
+    || daInviare(carica('eventi', []), Date.now()).length || carica('spunte', []).length) invia(true);
 });
 
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 disegna();
+programmaSpunte();
 if (carica('config', null)) invia();
 else $('ingranaggio').click();
 </script>
