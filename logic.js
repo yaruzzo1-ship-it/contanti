@@ -55,15 +55,67 @@ const saldoMostrato = (saldoServer, coda, daAnnullare = []) =>
   centesimi(daAnnullare.filter((v) => v.contato).reduce((s, v) => s - delta(v),
     coda.filter((v) => !v.errore).reduce((s, v) => s + delta(v), saldoServer)));
 
-// Toglie l'ultimo movimento registrato. Se può essere già partito, va detto anche allo script.
-function annullaUltimo({ coda, storico, daAnnullare }, adesso) {
-  const [m, ...resto] = storico;
+// Toglie un movimento. Se può essere già partito, va detto anche allo script.
+function togli({ coda, storico, daAnnullare }, m, adesso) {
   const voce = coda.find((v) => v.id === m.id);
   const partito = !voce || (!voce.errore && voce.nonPrima <= adesso);
+  const { prima, nonPrima, ...movimento } = m;
   return {
     coda: coda.filter((v) => v.id !== m.id),
-    storico: resto,
-    daAnnullare: partito ? [...daAnnullare, { ...m, contato: !voce }] : daAnnullare,
+    storico: storico.filter((v) => v.id !== m.id),
+    daAnnullare: partito ? [...daAnnullare, { ...movimento, contato: !voce }] : daAnnullare,
+  };
+}
+
+// Toglie l'ultimo movimento registrato. Se era una modifica, `ritorno` ({ id, nonPrima }) rimette com'era il movimento di prima.
+// Con `id` toglie quel movimento invece dell'ultimo.
+function annullaUltimo(stato, adesso, ritorno, id) {
+  const m = id ? stato.storico.find((v) => v.id === id) : stato.storico[0];
+  const nuovo = togli(stato, m, adesso);
+  if (!m.prima || !ritorno) return nuovo;
+  const { id: nuovoId, nonPrima } = ritorno;
+  const posto = stato.storico.indexOf(m);
+  return {
+    ...nuovo,
+    coda: [...nuovo.coda, { ...m.prima, id: nuovoId, nonPrima }],
+    storico: [...nuovo.storico.slice(0, posto), { ...m.prima, id: nuovoId }, ...nuovo.storico.slice(posto)],
+  };
+}
+
+// Una modifica annulla il movimento vecchio e ne scrive uno nuovo con un altro id: così saldo e Notion restano giusti.
+// La data cambia solo nel giorno; ora e fuso restano quelli del movimento.
+function modificaMovimento(stato, vecchio, campi, nuovoId, adesso, nonPrima) {
+  const importo = parseImporto(campi.importo);
+  if (importo === null) throw new Error('Importo non valido.');
+  if (!/^\d{4}-\d\d-\d\d$/.test(campi.data)) throw new Error('Data non valida.');
+  const trasferimento = vecchio.tipo === 'prelievo' || vecchio.tipo === 'versamento';
+  const categoria = trasferimento ? TRASFERIMENTI : campi.categoria;
+  const { prima, nonPrima: _, ...base } = vecchio;
+  const nuovo = {
+    ...base, id: nuovoId, importo, categoria,
+    data: campi.data + vecchio.data.slice(10),
+    nota: String(campi.nota).replace(/[\r\n]+/g, ' ').trim().slice(0, 200),
+    natura: vecchio.tipo === 'uscita' ? campi.natura || naturaPredefinita(categoria) : '',
+  };
+  const resto = togli(stato, vecchio, adesso);
+  const posto = Math.max(0, stato.storico.findIndex((m) => m.id === vecchio.id));
+  return {
+    coda: [...resto.coda, { ...nuovo, nonPrima }],
+    storico: [...resto.storico.slice(0, posto), { ...nuovo, prima: base }, ...resto.storico.slice(posto)],
+    daAnnullare: resto.daAnnullare,
+  };
+}
+
+// Toglie un trasferimento tra conti: se non è ancora partito basta toglierlo dalla coda, altrimenti va detto anche allo script.
+function annullaGiro({ giri, giriFatti, annullaGiri }, id, adesso) {
+  const g = giriFatti.find((x) => x.id === id) || giri.find((x) => x.id === id);
+  const voce = giri.find((x) => x.id === id);
+  const partito = !voce || (!voce.errore && voce.nonPrima <= adesso);
+  const { nonPrima, errore, ...pulito } = g;
+  return {
+    giri: giri.filter((x) => x.id !== id),
+    giriFatti: giriFatti.filter((x) => x.id !== id),
+    annullaGiri: partito ? [...annullaGiri, pulito] : annullaGiri,
   };
 }
 
@@ -134,6 +186,6 @@ function spostati(debiti, rimborsati, arrivate) {
 if (typeof module !== 'undefined') {
   module.exports = {
     categorieDi, SPUNTA_MS, quota, creaDebito, gruppiDebiti, spostati, CATEGORIE, parseImporto, isoLocale, creaMovimento, delta,
-    saldoMostrato, daInviare, dopoInvio, ordinaCategorie, annullaUltimo, dopoAnnullamenti, naturaPredefinita,
+    saldoMostrato, modificaMovimento, annullaGiro, daInviare, dopoInvio, ordinaCategorie, annullaUltimo, dopoAnnullamenti, naturaPredefinita,
   };
 }
