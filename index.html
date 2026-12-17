@@ -18,7 +18,7 @@
   :root { --su: #fff; --carta: #f4f6fb; --g: #1b6b45; --e: #2a5f9e; }
   @media (prefers-color-scheme: dark) { :root { --su: #0e1116; --carta: #1b1f27; --g: #3fb27f; --e: #6c9bff; } }
   .alta { position: sticky; top: 0; z-index: 5; margin: 0 -12px; padding: 10px 12px 8px; background: var(--sfondo); border-bottom: 1px solid var(--bordo); }
-  body { margin: 0; padding: 0 58px 0 12px; background: var(--sfondo); color: var(--testo); font: 16px system-ui, sans-serif; max-width: 480px; margin-inline: auto; }
+  body { margin: 0; padding: 0 76px 0 12px; background: var(--sfondo); color: var(--testo); font: 16px system-ui, sans-serif; max-width: 480px; margin-inline: auto; }
   header { display: flex; align-items: center; gap: 12px; }
   header h1 { font-size: 20px; margin: 0; flex: 1; }
   #attesa, .tenue { color: var(--tenue); font-size: 14px; }
@@ -85,11 +85,11 @@
   #modifica input, #modifica select { margin-bottom: 8px; font: inherit; color: inherit; background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; }
   #modifica button[value="ok"] { background: var(--accento); border-color: var(--accento); color: var(--su); font-weight: 700; }
   #m-errore { color: var(--rosso); margin: 0 0 8px; overflow-wrap: anywhere; }
-  /* linguette a destra e pannelli: grafici (verde) ed estratti conto (blu) */
-  .maniglia { position: fixed; right: 0; z-index: 6; width: 46px; display: grid; justify-items: center; align-content: center; gap: 8px; padding: 10px 0; border: 2px solid var(--c); border-right: 0; border-radius: 14px 0 0 14px; background: var(--c); color: var(--su); font-size: 13px; font-weight: 700; }
+  /* linguette a destra e pannelli: grafici (verde) e movimenti di Notion (blu) */
+  .maniglia { position: fixed; right: 0; z-index: 6; width: 64px; font-size: 15px; display: grid; justify-items: center; align-content: center; gap: 8px; padding: 10px 0; border: 2px solid var(--c); border-right: 0; border-radius: 14px 0 0 14px; background: var(--c); color: var(--su); font-weight: 700; }
   .maniglia span { writing-mode: vertical-rl; transform: rotate(180deg); }
-  #m-graf, #p-graf { --c: var(--g); } #m-estr, #p-estr { --c: var(--e); }
-  #m-graf { top: 36%; height: 120px; } #m-estr { top: calc(36% + 130px); height: 150px; }
+  #m-graf, #p-graf { --c: var(--g); }
+  #m-graf { top: 58%; height: 140px; }
   .pannello { position: fixed; top: 0; bottom: 0; right: 0; z-index: 8; width: min(94vw, 430px); background: var(--sfondo); border: 2px solid var(--c); border-right: 0; border-radius: 16px 0 0 16px; padding: 14px 12px; overflow-y: auto; transform: translateX(105%); visibility: hidden; transition: transform .28s cubic-bezier(.16, 1, .3, 1), visibility 0s .28s; }
   .pannello.aperto { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.16, 1, .3, 1); }
   .pannello header { justify-content: space-between; margin-bottom: 8px; }
@@ -100,10 +100,17 @@
   #elenco-debiti li.testa { align-items: center; }
   #elenco-debiti li.testa .ic { margin-left: 8px; width: auto; color: inherit; border-color: var(--bordo); }
   .ic { min-height: 40px; min-width: 40px; padding: 4px; border-radius: 8px; }
-  .estratto { margin-bottom: 8px; padding: 8px 10px; border: 2px solid var(--e); border-radius: 12px; background: color-mix(in srgb, var(--e) 9%, var(--sfondo)); }
-  .estratto b { display: block; }
-  .estratto .riga { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 2px 0; border: 0; }
-  .estratto .stato { font-size: 12px; font-weight: 700; color: var(--e); }
+  #p-mov { --c: var(--e); width: min(98vw, 520px); }
+  #m-mov { --c: var(--e); top: calc(58% + 150px); height: 150px; }
+  .mov { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; align-items: center; width: 100%; margin-bottom: 6px; padding: 8px 10px; text-align: left; border: 2px solid var(--bordo); border-radius: 10px; }
+  .mov small { display: block; color: var(--tenue); font-size: 12px; overflow-wrap: anywhere; }
+  .mov b { white-space: nowrap; }
+  .mov.entrata b { color: var(--g); } .mov.uscita b { color: var(--rosso); }
+  .mov.entrata { border-color: var(--g); } .mov.uscita { border-color: color-mix(in srgb, var(--rosso) 70%, var(--sfondo)); }
+  #p-mov .azione { position: sticky; bottom: 0; margin: 8px 0 0; }
+  #modifica-n { border: 3px solid var(--e); }
+  #modifica-n input, #modifica-n select { margin-bottom: 8px; font: inherit; color: inherit; background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; }
+  #modifica-n button[value="ok"] { background: var(--e); border-color: var(--e); color: var(--su); font-weight: 700; }
   .velo { position: fixed; inset: 0; z-index: 7; background: rgb(0 0 0 / .4); opacity: 0; pointer-events: none; transition: opacity .2s; }
   .velo.su { opacity: 1; pointer-events: auto; }
   @media (prefers-reduced-motion: reduce) { .pannello, .velo { transition: none; } }
@@ -192,20 +199,36 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="grafico" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/></symbol>
-  <symbol id="tabella" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></symbol>
+    <symbol id="tabella" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></symbol>
   <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
 </svg>
 <button class="maniglia" id="m-graf" type="button" aria-controls="p-graf"><svg class="i"><use href="#grafico"/></svg><span>Grafici</span></button>
-<button class="maniglia" id="m-estr" type="button" aria-controls="p-estr"><svg class="i"><use href="#tabella"/></svg><span>Estratti conto</span></button>
+<button class="maniglia" id="m-mov" type="button" aria-controls="p-mov"><svg class="i"><use href="#tabella"/></svg><span>Movimenti</span></button>
 <div class="velo" id="velo"></div>
+<aside class="pannello" id="p-mov" aria-label="Tutti i movimenti">
+  <header><h2>Movimenti</h2><button class="ic" data-chiudi aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></header>
+  <p class="tenue">Tutti i conti e i contanti, come su Notion. Tocca una riga per modificarla.</p>
+  <div id="mov"></div>
+  <button type="button" id="mov-altri" hidden>Carica altri</button>
+  <div class="azione" role="status" hidden><span></span><button type="button">↶ Annulla</button></div>
+</aside>
+<dialog id="modifica-n">
+  <form method="dialog" id="modulo-n">
+    <h3 id="n-intestazione">Modifica</h3>
+    <input id="n-descrizione" maxlength="200" aria-label="Descrizione" autocomplete="off">
+    <input id="n-importo" inputmode="decimal" aria-label="Importo in euro" autocomplete="off">
+    <input id="n-data" type="date" aria-label="Data">
+    <select id="n-tipo" aria-label="Tipo"><option value="uscita">Uscita</option><option value="entrata">Entrata</option><option value="giroconto">Giroconto</option></select>
+    <select id="n-categoria" aria-label="Categoria"></select>
+    <p class="tenue">Cambia solo la riga: i saldi di conti ed estratti non si ricalcolano.</p>
+    <p id="n-errore" role="alert" hidden></p>
+    <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button></div>
+  </form>
+</dialog>
 <aside class="pannello" id="p-graf" aria-label="Grafici dei soldi">
   <header><h2>Grafici soldi</h2><button class="ic" data-chiudi aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></header>
   <div id="graf"></div>
-</aside>
-<aside class="pannello" id="p-estr" aria-label="Estratti conto">
-  <header><h2>Estratti conto</h2><button class="ic" data-chiudi aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></header>
-  <div id="estr"></div>
 </aside>
 
 <dialog id="modifica">
@@ -781,39 +804,122 @@ $('impostazioni').onclose = () => {
 };
 
 // --- tendine destre: immagini e tabella come sono su Notion, lette dallo script ---
-const lette = { graf: 0, estr: 0 };
-const apertura = { graf: ['m-graf', 'p-graf', 'graf'], estr: ['m-estr', 'p-estr', 'estr'] };
+const lette = { graf: 0 };
+const apertura = { graf: ['m-graf', 'p-graf', 'graf'] };
 const chiudiPannelli = () => { document.querySelectorAll('.pannello').forEach((p) => p.classList.remove('aperto')); $('velo').classList.remove('su'); };
 const giornoIt = (g) => (g ? g.split('-').reverse().join('/') : '');
 
-async function leggiNotion(cosa) {
+async function chiediScript(corpo) {
   const config = carica('config', null);
-  if (!config) return $('ingranaggio').click();
+  if (!config) { $('ingranaggio').click(); throw new Error('manca il collegamento'); }
+  const r = await (await fetch(config.url, { method: 'POST', body: JSON.stringify({ chiave: config.chiave, ...corpo }), signal: AbortSignal.timeout(60000) })).json();
+  if (!r.ok) throw new Error(r.errore === 'chiave' ? 'chiave errata' : r.errore);
+  return r;
+}
+
+async function leggiNotion(cosa) {
   const box = $(apertura[cosa][2]);
-  const fresco = Date.now() - lette[cosa] < (cosa === 'graf' ? 30 : 5) * 60 * 1000; // gli indirizzi delle immagini scadono dopo circa un'ora
-  if (fresco && box.children.length) return;
+  if (Date.now() - lette[cosa] < 30 * 60 * 1000 && box.children.length) return; // gli indirizzi delle immagini scadono dopo circa un'ora
   box.textContent = 'Carico da Notion…';
   try {
-    const r = await (await fetch(config.url, { method: 'POST', body: JSON.stringify({ chiave: config.chiave, [cosa === 'graf' ? 'grafici' : 'estratti']: true }), signal: AbortSignal.timeout(60000) })).json();
-    if (!r.ok) throw new Error(r.errore === 'chiave' ? 'chiave errata' : r.errore);
-    if (cosa === 'graf' && !r.grafici) throw new Error('lo script di Google va aggiornato (Nuova versione)');
-    if (cosa === 'estr' && !r.estratti) throw new Error('lo script di Google va aggiornato (Nuova versione)');
+    const r = await chiediScript({ grafici: true });
+    if (!r.grafici) throw new Error('lo script di Google va aggiornato (Nuova versione)');
     lette[cosa] = Date.now();
-    if (cosa === 'graf') {
-      box.innerHTML = r.grafici.length ? r.grafici.map((i) => `<figure><img src="${esc(i.url)}" alt="${esc(i.didascalia || 'Grafico')}" loading="lazy">${i.didascalia ? `<figcaption>${esc(i.didascalia)}</figcaption>` : ''}</figure>`).join('') : '<p class="tenue">Nessuna immagine su Notion.</p>';
-    } else {
-      const soldi = (n) => (n === null ? '—' : euro(n));
-      box.innerHTML = r.estratti.length ? r.estratti.map((x) => `<div class="estratto"><b>${esc(x.titolo)}</b>
-        <div class="riga"><span>${esc(giornoIt(x.da))}${x.a && x.a !== x.da ? ' – ' + esc(giornoIt(x.a)) : ''}</span><span class="stato">${esc(x.stato)}</span></div>
-        <div class="riga"><span>Saldo iniziale</span><span>${soldi(x.iniziale)}</span></div>
-        <div class="riga"><span>Entrate</span><span>${soldi(x.entrate)}</span></div>
-        <div class="riga"><span>Uscite</span><span>${soldi(x.uscite)}</span></div>
-        <div class="riga"><span>Saldo finale</span><b>${soldi(x.finale)}</b></div></div>`).join('') : '<p class="tenue">Nessun estratto su Notion.</p>';
-    }
+    box.innerHTML = r.grafici.length ? r.grafici.map((i) => `<figure><img src="${esc(i.url)}" alt="${esc(i.didascalia || 'Grafico')}" loading="lazy">${i.didascalia ? `<figcaption>${esc(i.didascalia)}</figcaption>` : ''}</figure>`).join('') : '<p class="tenue">Nessuna immagine su Notion.</p>';
   } catch (e) {
     box.textContent = 'Non riesco a leggere Notion: ' + (e.message || 'senza rete');
   }
 }
+
+// --- tendina «Movimenti»: la tabella di Notion con tutti i conti e i contanti, modificabile ---
+let movRighe = [], movCursore = '', movLetti = 0, inModificaN = null, annullaN = null;
+const NOMI_TIPO = { uscita: 'Uscita', entrata: 'Entrata', giroconto: 'Giroconto' };
+
+function disegnaMov() {
+  $('mov').replaceChildren(...movRighe.map((m) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mov ' + m.tipo;
+    const d = m.data.slice(0, 10).split('-');
+    const segno = m.tipo === 'entrata' ? '+' : m.tipo === 'uscita' ? '−' : '';
+    b.innerHTML = `<span>${esc(d[2] + '/' + d[1])}<small>${esc(d[0])}</small></span><span>${esc(m.descrizione)}<small>${esc([m.conto, m.categoria].filter(Boolean).join(' · '))}</small></span><b>${segno}${euro(m.importo)}</b>`;
+    b.setAttribute('aria-label', 'Modifica ' + m.descrizione);
+    b.onclick = () => apriModificaN(m);
+    return b;
+  }));
+  $('mov-altri').hidden = !movCursore;
+}
+
+async function caricaMov(altri) {
+  if (!altri) $('mov').textContent = 'Carico da Notion…';
+  try {
+    const r = await chiediScript({ movNotion: { cursore: altri ? movCursore : '' } });
+    if (!r.movNotion) throw new Error('lo script di Google va aggiornato (Nuova versione)');
+    movRighe = altri ? [...movRighe, ...r.movNotion.righe] : r.movNotion.righe;
+    movCursore = r.movNotion.cursore;
+    movLetti = Date.now();
+    disegnaMov();
+  } catch (e) {
+    $('mov').textContent = 'Non riesco a leggere Notion: ' + (e.message || 'senza rete');
+  }
+}
+
+function apriModificaN(m) {
+  inModificaN = m;
+  $('n-intestazione').textContent = 'Modifica ' + m.descrizione;
+  $('n-descrizione').value = m.descrizione;
+  $('n-importo').value = String(m.importo).replace('.', ',');
+  $('n-data').value = m.data.slice(0, 10);
+  $('n-tipo').value = m.tipo || 'uscita';
+  $('n-categoria').replaceChildren(...CATEGORIE.map((c) => new Option(c, c)));
+  $('n-categoria').value = m.categoria;
+  $('n-errore').hidden = true;
+  $('modifica-n').showModal();
+}
+
+$('modulo-n').onsubmit = (e) => {
+  if (e.submitter?.value !== 'ok') return;
+  const m = inModificaN;
+  const importo = parseImporto($('n-importo').value);
+  const campi = {};
+  if ($('n-descrizione').value.trim() !== m.descrizione) campi.descrizione = $('n-descrizione').value.trim();
+  if (importo !== null && importo !== m.importo) campi.importo = importo;
+  if ($('n-data').value && $('n-data').value !== m.data.slice(0, 10)) campi.data = $('n-data').value;
+  if ($('n-tipo').value !== m.tipo) campi.tipo = $('n-tipo').value;
+  if ($('n-categoria').value !== m.categoria) campi.categoria = $('n-categoria').value;
+  if (importo === null) {
+    e.preventDefault();
+    $('n-errore').textContent = 'Importo non valido.';
+    $('n-errore').hidden = false;
+    return;
+  }
+  if (!Object.keys(campi).length) return;
+  salvaMov(m, campi);
+};
+
+// Scrive subito su Notion. «Annulla» rimanda i valori di prima.
+async function salvaMov(m, campi, annullando) {
+  const prima = Object.fromEntries(Object.keys(campi).map((k) => [k, m[k]]));
+  try {
+    await chiediScript({ modificaMov: { id: m.id, ...campi } });
+    Object.assign(m, campi);
+    disegnaMov();
+    mostraErrore('');
+    const barra = document.querySelector('#p-mov .azione');
+    barra.hidden = !!annullando;
+    if (annullando) return;
+    barra.firstElementChild.textContent = 'Modificato: ' + m.descrizione;
+    barra.lastElementChild.onclick = () => { barra.hidden = true; salvaMov(m, prima, true); };
+  } catch (e) {
+    mostraErrore('Movimento non modificato: ' + (e.message || 'senza rete'));
+  }
+}
+
+$('m-mov').onclick = () => {
+  chiudiPannelli(); $('p-mov').classList.add('aperto'); $('velo').classList.add('su');
+  if (!movRighe.length || Date.now() - movLetti > 5 * 60 * 1000) caricaMov(false);
+};
+$('mov-altri').onclick = () => caricaMov(true);
 for (const [cosa, [m, p]] of Object.entries(apertura)) {
   $(m).onclick = () => { chiudiPannelli(); $(p).classList.add('aperto'); $('velo').classList.add('su'); leggiNotion(cosa); };
 }
