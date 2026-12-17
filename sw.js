@@ -1,5 +1,5 @@
 // Cambia il numero a ogni modifica dell'app, altrimenti il telefono tiene la versione vecchia.
-const CACHE = 'contanti-v12';
+const CACHE = 'contanti-v13';
 const FILE = ['./', 'index.html', 'logic.js', 'manifest.webmanifest', 'icon-192-granino.png', 'icon-512-granino.png'];
 
 self.addEventListener('install', (e) => {

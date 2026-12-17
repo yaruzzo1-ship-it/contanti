@@ -115,6 +115,7 @@
   .velo { position: fixed; inset: 0; z-index: 7; background: rgb(0 0 0 / .4); opacity: 0; pointer-events: none; transition: opacity .2s; }
   .velo.su { opacity: 1; pointer-events: auto; }
   @media (prefers-reduced-motion: reduce) { .pannello, .velo { transition: none; } }
+  dialog:focus { outline: none; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -209,12 +210,11 @@
 <div class="velo" id="velo"></div>
 <aside class="pannello" id="p-mov" aria-label="Tutti i movimenti">
   <header><h2>Movimenti</h2><button class="ic" data-chiudi aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></header>
-  <p class="tenue">Tutti i conti e i contanti, come su Notion. Tocca una riga per modificarla.</p>
   <div id="mov"></div>
   <button type="button" id="mov-altri" hidden>Carica altri</button>
   <div class="azione" role="status" hidden><span></span><button type="button">↶ Annulla</button></div>
 </aside>
-<dialog id="modifica-n">
+<dialog id="modifica-n" tabindex="-1">
   <form method="dialog" id="modulo-n">
     <h3 id="n-intestazione">Modifica</h3>
     <input id="n-descrizione" maxlength="200" aria-label="Descrizione" autocomplete="off">
@@ -232,7 +232,7 @@
   <div id="graf"></div>
 </aside>
 
-<dialog id="modifica">
+<dialog id="modifica" tabindex="-1">
   <form method="dialog" id="modulo-modifica">
     <h3 id="m-intestazione">Modifica</h3>
     <input id="m-importo" inputmode="decimal" aria-label="Importo in euro" autocomplete="off">
@@ -245,7 +245,7 @@
   </form>
 </dialog>
 
-<dialog id="impostazioni">
+<dialog id="impostazioni" tabindex="-1">
   <form method="dialog" id="modulo">
     <label>Indirizzo dello script <input id="url" type="url" required pattern="https://script\.google\.com/.+" placeholder="https://script.google.com/macros/s/…/exec"></label>
     <label>Chiave segreta <input id="chiave" type="password" required autocomplete="off"></label>
@@ -571,6 +571,7 @@ function apriModifica(m) {
   $('m-natura').value = m.natura || naturaPredefinita(m.categoria);
   $('m-errore').hidden = true;
   $('modifica').showModal();
+  $('modifica').focus({ preventScroll: true }); // niente tastiera da sola: il fuoco va alla finestra
 }
 
 $('modulo-modifica').onsubmit = (e) => {
@@ -796,6 +797,7 @@ $('ingranaggio').onclick = () => {
   $('url').value = config.url || '';
   $('chiave').value = config.chiave || '';
   $('impostazioni').showModal();
+  $('impostazioni').focus({ preventScroll: true }); // niente tastiera da sola: il fuoco va alla finestra
 };
 $('impostazioni').onclose = () => {
   if ($('impostazioni').returnValue !== 'ok') return;
@@ -876,6 +878,7 @@ function apriModificaN(m) {
   $('n-categoria').value = m.categoria;
   $('n-errore').hidden = true;
   $('modifica-n').showModal();
+  $('modifica-n').focus({ preventScroll: true }); // niente tastiera da sola: il fuoco va alla finestra
 }
 
 $('modulo-n').onsubmit = (e) => {
