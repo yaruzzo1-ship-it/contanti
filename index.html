@@ -109,6 +109,14 @@
   .mov.entrata b { color: var(--g); } .mov.uscita b { color: var(--rosso); }
   .mov.entrata { border-color: var(--g); } .mov.uscita { border-color: color-mix(in srgb, var(--rosso) 70%, var(--sfondo)); }
   #p-mov .azione { position: sticky; bottom: 0; margin: 8px 0 0; }
+  #mov-estratti { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--bordo); }
+  #mov-estratti h3 { margin: 0 0 6px; font-size: 14px; color: var(--tenue); font-weight: 600; }
+  #mov-estratti ul { list-style: none; margin: 0; padding: 0; }
+  #mov-estratti li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; }
+  #mov-estratti li + li { border-top: 1px solid var(--bordo); }
+  #mov-estratti small { display: block; color: var(--tenue); font-size: 12px; }
+  #mov-estratti li > span:last-child { text-align: right; color: var(--tenue); font-size: 13px; }
+  .aggiornati { margin: 8px 2px 0; }
   #modifica-n { border: 3px solid var(--e); }
   #modifica-n input, #modifica-n select { margin-bottom: 8px; font: inherit; color: inherit; background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; }
   #modifica-n button[value="ok"] { background: var(--e); border-color: var(--e); color: var(--su); font-weight: 700; }
@@ -212,6 +220,10 @@
   <header><h2>Movimenti</h2><button class="ic" data-chiudi aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></header>
   <div id="mov"></div>
   <button type="button" id="mov-altri" hidden>Carica altri</button>
+  <section id="mov-estratti" hidden>
+    <h3>Ultimi estratti conto caricati</h3>
+    <ul id="mov-estratti-lista"></ul>
+  </section>
   <div class="azione" role="status" hidden><span></span><button type="button">↶ Annulla</button></div>
 </aside>
 <dialog id="modifica-n" tabindex="-1">
@@ -828,7 +840,8 @@ async function leggiNotion(cosa) {
     const r = await chiediScript({ grafici: true });
     if (!r.grafici) throw new Error('lo script di Google va aggiornato (Nuova versione)');
     lette[cosa] = Date.now();
-    box.innerHTML = r.grafici.length ? r.grafici.map((i) => `<figure><img src="${esc(i.url)}" alt="${esc(i.didascalia || 'Grafico')}" loading="lazy">${i.didascalia ? `<figcaption>${esc(i.didascalia)}</figcaption>` : ''}</figure>`).join('') : '<p class="tenue">Nessuna immagine su Notion.</p>';
+    const aggiornati = graficiAggiornati(r.graficiAggiornati); // lo script vecchio non la manda: niente riga
+    box.innerHTML = r.grafici.length ? r.grafici.map((i) => `<figure><img src="${esc(i.url)}" alt="${esc(i.didascalia || 'Grafico')}" loading="lazy">${i.didascalia ? `<figcaption>${esc(i.didascalia)}</figcaption>` : ''}</figure>`).join('') + (aggiornati ? `<p class="tenue aggiornati">${esc(aggiornati)}</p>` : '') : '<p class="tenue">Nessuna immagine su Notion.</p>';
   } catch (e) {
     box.textContent = 'Non riesco a leggere Notion: ' + (e.message || 'senza rete');
   }
@@ -853,6 +866,16 @@ function disegnaMov() {
   $('mov-altri').hidden = !movCursore;
 }
 
+function disegnaCaricamenti(lista) {
+  $('mov-estratti').hidden = !lista.length;
+  $('mov-estratti-lista').replaceChildren(...lista.map((c) => {
+    const r = caricamentoRiga(c);
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${esc(r.nome)}${r.periodo ? `<small>${esc(r.periodo)}</small>` : ''}</span><span>caricato il ${esc(r.quando)}</span>`;
+    return li;
+  }));
+}
+
 async function caricaMov(altri) {
   if (!altri) $('mov').textContent = 'Carico da Notion…';
   try {
@@ -860,6 +883,7 @@ async function caricaMov(altri) {
     if (!r.movNotion) throw new Error('lo script di Google va aggiornato (Nuova versione)');
     movRighe = altri ? [...movRighe, ...r.movNotion.righe] : r.movNotion.righe;
     movCursore = r.movNotion.cursore;
+    if (!altri) disegnaCaricamenti(r.movNotion.caricamenti || []); // lo script vecchio non li manda: la sezione resta nascosta
     movLetti = Date.now();
     disegnaMov();
   } catch (e) {

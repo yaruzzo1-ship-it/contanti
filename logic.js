@@ -183,9 +183,25 @@ function spostati(debiti, rimborsati, arrivate) {
   return { debiti: debiti.filter((d) => !pagati.has(d.id)), rimborsati: rimborsati.filter((d) => !riaperti.has(d.id)) };
 }
 
+// Una riga degli «ultimi estratti conto caricati»: di che conto, di che periodo, e quando è stato caricato (ora di Roma).
+function caricamentoRiga(c) {
+  const gg = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '');
+  const da = gg(c.da), a = gg(c.a);
+  const roma = (o) => new Date(c.caricato).toLocaleString('it-IT', { timeZone: 'Europe/Rome', ...o });
+  return {
+    nome: c.conto || c.titolo,
+    periodo: da && a && da !== a ? `${da} – ${a}` : da || a,
+    quando: `${roma({ day: '2-digit', month: '2-digit', year: 'numeric' })} alle ${roma({ hour: '2-digit', minute: '2-digit' })}`,
+  };
+}
+
+// «17/12/2026 18:58» (come lo scrive soldi/notion.py) → la riga in fondo ai grafici; vuota se lo script non lo manda.
+const graficiAggiornati = (quando) => (quando ? `Grafici aggiornati il ${quando.replace(' ', ' alle ')}` : '');
+
 if (typeof module !== 'undefined') {
   module.exports = {
     categorieDi, SPUNTA_MS, quota, creaDebito, gruppiDebiti, spostati, CATEGORIE, parseImporto, isoLocale, creaMovimento, delta,
     saldoMostrato, modificaMovimento, annullaGiro, daInviare, dopoInvio, ordinaCategorie, annullaUltimo, dopoAnnullamenti, naturaPredefinita,
+    caricamentoRiga, graficiAggiornati,
   };
 }
