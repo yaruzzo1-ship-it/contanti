@@ -75,7 +75,13 @@ button { border-radius: 3px; }
 .pannello .ic, #elenco-debiti .ic { background: none; }
 #ordine button, #nature button { font-size: 14px; padding: 8px 2px; }
 #persone button { min-height: 44px; padding-inline: 14px; }
-#tipi button[aria-pressed="true"], :is(#categorie, #stanze) button[aria-pressed="true"], #persone button[aria-pressed="true"], #ordine button[aria-pressed="true"], #nature button[aria-pressed="true"] { background: var(--scelta, var(--tratto-carta)) center / 100% 100% no-repeat; color: var(--inchiostro); font-weight: 700; }
+:is(#tipi, #categorie, #stanze, #persone, #ordine, #nature) button { position: relative; isolation: isolate; }
+:is(#tipi, #categorie, #stanze) button[aria-pressed="true"] { background: none; }
+:is(#persone, #ordine, #nature) button[aria-pressed="true"] { background: var(--tratto-ombra) center / 100% 100% no-repeat; }
+:is(#tipi, #categorie, #stanze, #persone, #ordine, #nature) button[aria-pressed="true"] { color: var(--inchiostro); font-weight: 700; }
+/* la pennellata chiara sta sotto la scritta: tre passate, stese quando scegli e tolte quando cambi idea (dipingiScelte) */
+:is(#tipi, #categorie, #stanze, #persone, #ordine, #nature) button::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none; background: var(--scelta, var(--tratto-carta)) center / 100% 100% no-repeat; }
+:is(#tipi, #categorie, #stanze, #persone, #ordine, #nature) button[aria-pressed="true"]::before { opacity: 1; }
 
 /* in primo piano l'erba in controluce; il tasto è una pennellata d'oro */
 .basso:not(:has(> :not([hidden]))) { display: none; }
@@ -118,11 +124,22 @@ li button { background: var(--foglio); } li button.voce { background: none; min-
 .pannello img { margin: 0; border: 0; border-radius: 0; box-shadow: 0 5px 14px rgb(20 10 30 / .5); }
 #stanze[hidden] { display: none !important; }
 #stanze { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 4px 4px; } #stanze canvas { height: 70px; } #stanze button { font-size: 16px; } #stanze span { padding: 2px 12px; }
+/* la spunta che cambia i dipinti con i grafici chiari */
+#chiarezza { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 10px 0 0; padding: 4px 8px; border: 0; background: none; color: var(--muro); font-size: 17px; text-align: left; }
+#chiarezza[hidden] { display: none; }
+#chiarezza i { flex: none; width: 38px; height: 34px; background: var(--tratto-carta) center / 100% 100% no-repeat; }
+#chiarezza svg { display: block; width: 38px; height: 34px; fill: none; stroke: #1b6b45; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+#chiarezza path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .3s ease-out, opacity 0s .3s; }
+#chiarezza[aria-checked="true"] path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .3s ease-out, opacity 0s; }
+.pannello .tela { display: grid; box-shadow: 0 5px 14px rgb(20 10 30 / .5); } .pannello .tela img { grid-area: 1 / 1; width: 100%; box-shadow: none; }
+#graf:not(.chiari) [data-modo="chiaro"], #graf.chiari [data-modo="dipinto"] { display: none; }
+#graf.chiari .manca [data-modo="dipinto"] { display: block; } #graf.chiari .manca [data-modo="chiaro"] { display: none; }
+#graf .passa img[data-modo] { display: block; } #graf .passa img[data-modo="dipinto"] { z-index: 1; }
 #graf h3 { margin: 20px 6px 10px; font: 400 29px/1 Firma, cursive; color: var(--muro); }
 #mov-altri { width: 100%; margin-top: 12px; }
 .mov { margin: 0; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--filo) !important; border-radius: 0; background: none; }
 .mov.uscita b { color: #ffe3da; } .mov.entrata b { color: #d2f3da; }
-@media (prefers-color-scheme: dark) { :root { --scelta: var(--tratto-targa); } .pannello img { filter: brightness(.86); } }
+@media (prefers-color-scheme: dark) { :root { --scelta: var(--tratto-targa); } .pannello img[data-modo="dipinto"] { filter: brightness(.86); } }
 dialog, #modifica, #modifica-n { border: 10px solid #a8853d; border-image: var(--cornice) 24; border-radius: 0; }
 #modifica h3, #modifica-n h3 { color: var(--scritta, var(--testo)); }
-@media (prefers-reduced-motion: reduce) { .alta, .azione, body { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .alta, .azione, body, #chiarezza path { transition: none !important; } }

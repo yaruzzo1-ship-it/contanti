@@ -253,6 +253,7 @@
     <button type="button" data-sala="bilanci" aria-pressed="true"><span>Bilanci</span></button>
     <button type="button" data-sala="categoria" aria-pressed="false"><span>Categoria</span></button>
   </div>
+  <button type="button" role="checkbox" aria-checked="false" id="chiarezza" hidden><i><svg viewBox="0 0 38 34" aria-hidden="true"><path pathLength="1" d="M9 18l7 8L30 7"/></svg></i>Chiarezza dei grafici</button>
   <div id="graf"></div>
 </aside>
 
@@ -905,6 +906,64 @@ $('stanze').onclick = (e) => {
   if (b) { salaScelta = b.dataset.sala; mostraSala(); }
 };
 
+// Qualche passata di pennello, avanti e indietro: stendono la pittura, o la tolgono se `stendi` è falso.
+const calma = matchMedia('(prefers-reduced-motion: reduce)');
+const PENNELLATA = 300; // millesimi: ogni pittura e depittura finisce qui dentro, e l'app intanto risponde
+function pennella(el, stendi, { pseudoElement, passate = 3, delay = 0 } = {}) {
+  const righe = [...Array(passate).keys()], pari = (i) => i % 2 === 0;
+  const passi = [...righe, passate].map((fatte) => ({
+    maskPosition: righe.map((i) => `${pari(i) === i < fatte ? 0 : 100}% ${100 * i / (passate - 1)}%`).join(), // le pari vanno verso destra, le dispari tornano
+    maskImage: righe.map((i) => `var(--setole${pari(i) ? '' : '-r'})`).join(), maskSize: `220% ${135 / passate}%`, maskRepeat: 'no-repeat', opacity: 1,
+  }));
+  return el.animate(passi, { duration: PENNELLATA - delay, delay, fill: 'backwards', direction: stendi ? 'normal' : 'reverse', pseudoElement });
+}
+
+// Le scelte si dipingono da sole: qui si guarda solo quali tasti sono cambiati (alcuni elenchi si ridisegnano a ogni tocco).
+for (const id of ['tipi', 'categorie', 'nature', 'persone', 'ordine', 'stanze']) {
+  const accesi = () => new Set([...$(id).children].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent));
+  let prima = accesi();
+  new MutationObserver(() => {
+    const ora = accesi();
+    for (const b of $(id).children) {
+      const si = ora.has(b.textContent);
+      if (calma.matches || si === prima.has(b.textContent) || !b.offsetParent) continue;
+      pennella(b, si, { pseudoElement: '::before' });
+      if (si && id !== 'tipi' && b.querySelector('canvas')) pennella(b.querySelector('canvas'), true, { delay: 60 }); // il soggetto si ridipinge
+      const color = si ? 'var(--muro)' : 'var(--inchiostro)';
+      b.animate([{ color }, { color, offset: .4 }, {}], PENNELLATA);
+    }
+    prima = ora;
+  }).observe($(id), { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+}
+
+// «Chiarezza dei grafici»: gli stessi grafici a tinte piatte. La scelta resta sul telefono.
+function mostraModo() {
+  const chiari = carica('chiari', false);
+  $('chiarezza').setAttribute('aria-checked', chiari);
+  $('graf').classList.toggle('chiari', chiari);
+}
+$('graf').addEventListener('load', (e) => { e.target.parentNode.style.aspectRatio = e.target.naturalWidth / e.target.naturalHeight; }, true); // allo scambio la pagina non salta
+$('graf').addEventListener('error', (e) => { if (e.target.dataset.modo === 'chiaro') e.target.closest('figure').classList.add('manca'); }, true); // il chiaro non si scarica: resta il dipinto
+$('chiarezza').onclick = () => {
+  const chiari = !carica('chiari', false);
+  salva('chiari', chiari);
+  const visti = calma.matches ? [] : [...document.querySelectorAll('#graf .tela')].filter((t) => { const r = t.getBoundingClientRect(); return t.children.length > 1 && r.height && r.bottom > 0 && r.top < innerHeight; });
+  for (const t of visti) {
+    const [dipinto, chiaro] = t.children, giro = t.giro = (t.giro || 0) + 1;
+    t.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    t.classList.add('passa');
+    dipinto.style.visibility = chiari ? '' : 'hidden';
+    (chiari ? chiaro : dipinto).decode().then(() => true, () => false).then((pronto) => { // finché il chiaro non arriva resta il dipinto
+      if (t.giro !== giro) return;
+      if (!pronto) { dipinto.style.visibility = ''; t.classList.remove('passa'); return; }
+      dipinto.style.visibility = '';
+      pennella(dipinto, !chiari, { passate: 5 }).onfinish = () => { if (t.giro === giro) t.classList.remove('passa'); };
+    });
+  }
+  mostraModo();
+};
+mostraModo();
+
 async function leggiNotion(cosa) {
   const box = $(apertura[cosa][2]);
   if (Date.now() - lette[cosa] < 30 * 60 * 1000 && box.children.length) return; // gli indirizzi delle immagini scadono dopo circa un'ora
@@ -915,14 +974,20 @@ async function leggiNotion(cosa) {
     lette[cosa] = Date.now();
     const aggiornati = graficiAggiornati(r.graficiAggiornati); // lo script vecchio non la manda: niente riga
     const grafici = r.grafici.map((i) => {
-      const [, nome, sala, periodo] = /^(.*) · (Bilanci|Categoria) · (.*)$/.exec(i.didascalia || '') || [];
-      return sala ? { url: i.url, didascalia: nome, sala: sala.toLowerCase(), periodo } : i;
+      const [, nome, sala, periodo, chiaro] = /^(.*) · (Bilanci|Categoria) · (.*?)( · Chiaro)?$/.exec(i.didascalia || '') || [];
+      return sala ? { url: i.url, didascalia: nome, sala: sala.toLowerCase(), periodo, chiaro: !!chiaro } : i;
     });
+    const chiari = new Map(grafici.filter((i) => i.chiaro).map((i) => [parseInt(i.didascalia, 10), i])); // il dipinto e il suo chiaro hanno lo stesso numero
+    $('chiarezza').hidden = !chiari.size;
     $('stanze').hidden = !grafici.some((i) => i.sala); // grafici vecchi, senza sala: tutti in fila
     if ($('stanze').hidden) salaScelta = 'bilanci';
-    const figura = (i) => `<figure><img src="${esc(i.url)}" alt="${esc(i.didascalia || 'Grafico')}" loading="lazy">${i.didascalia ? `<figcaption>${esc(i.didascalia)}</figcaption>` : ''}</figure>`;
+    const figura = (i) => {
+      const altro = chiari.get(parseInt(i.didascalia, 10)), due = altro ? [['dipinto', i], ['chiaro', altro]] : [['', i]];
+      const modo = (m) => (m ? ` data-modo="${m}"` : '');
+      return `<figure><div class="tela">${due.map(([m, x]) => `<img${modo(m)} src="${esc(x.url)}" alt="${esc(x.didascalia || 'Grafico')}" loading="lazy">`).join('')}</div>${due.map(([m, x]) => (x.didascalia ? `<figcaption${modo(m)}>${esc(x.didascalia)}</figcaption>` : '')).join('')}</figure>`;
+    };
     box.innerHTML = r.grafici.length ? ['bilanci', 'categoria'].map((sala) => {
-      const suoi = grafici.filter((i) => (i.sala || 'bilanci') === sala);
+      const suoi = grafici.filter((i) => !i.chiaro && (i.sala || 'bilanci') === sala);
       return `<section data-sala="${sala}">${suoi.map((i, n) => (i.periodo && i.periodo !== suoi[n - 1]?.periodo ? `<h3>${esc(i.periodo)}</h3>` : '') + figura(i)).join('')}</section>`;
     }).join('') + (aggiornati ? `<p class="tenue aggiornati">${esc(aggiornati)}</p>` : '') : '<p class="tenue">Nessuna immagine su Notion.</p>';
     mostraSala();
@@ -1060,6 +1125,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 for (const [t, colore, velo] of [['uscita', '#a63d1c'], ['entrata', '#1b6b45'], ['trasferimento', '#2a5f9e'], ['debiti', '#5b479c'], ['oro', '#dcb25a'], ['carta', '#fcf7ec'], ['notte', '#2a2632'], ['targa', '#ece2ce'], ['ombra', '#1a1226', .5]]) document.documentElement.style.setProperty('--tratto-' + t, `url(${quadro.tratto(colore, velo)})`);
 document.documentElement.style.setProperty('--cornice', `url(${quadro.cornice()})`);
 document.documentElement.style.setProperty('--erba', `url(${quadro.erba()})`);
+for (const [t, s] of [['', false], ['-r', true]]) document.documentElement.style.setProperty('--setole' + t, `url(${quadro.setole(s)})`);
 for (const [t, colore] of [['graf', '#1f6a47'], ['mov', '#2a5f9e']]) document.documentElement.style.setProperty('--lingua-' + t, `url(${quadro.linguetta(colore, 7)})`);
 quadro.apri(tipo);
 disegna();

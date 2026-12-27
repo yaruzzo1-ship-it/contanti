@@ -438,6 +438,12 @@ const quadro = (() => {
     pronti['campo-' + nome] = true;
     x.canvas.toBlob((b) => radice.setProperty('--campo-' + nome, `url(${URL.createObjectURL(b)})`), 'image/jpeg', .9);
   }
+  // La maschera delle scelte: a sinistra tutto dipinto, a destra ancora niente, in mezzo le setole che lasciano la tinta a strisce.
+  function setole(rovescia) {
+    const x = foglio(600, 40), r = dado(23); if (rovescia) { x.translate(600, 0); x.scale(-1, 1); } x.strokeStyle = '#000'; x.lineWidth = 2.4; x.fillRect(0, 4, 272, 32); for (const b of [1, 2.6, 37.4, 39]) for (let a = r() * 30; a < 272; a += 60 + r() * 40) { x.beginPath(); x.moveTo(a, b); x.lineTo(Math.min(272, a + 30 + r() * 50), b); x.stroke(); }
+    for (let b = 0; b <= 40; b += 1.5) { const f = 285 + r() * 38; x.beginPath(); x.moveTo(260, b); x.lineTo(f, b); x.stroke(); if (r() < .45) { x.beginPath(); x.moveTo(f + 5, b); x.lineTo(Math.min(326, f + 9 + r() * 14), b); x.stroke(); } }
+    return x.canvas.toDataURL();
+  }
   // Il primo piano sopra il tasto di conferma: stoppie e fili d'erba in controluce.
   function erba() {
     const x = foglio(480, 26, 2), r = dado(14);
@@ -494,5 +500,5 @@ const quadro = (() => {
   }
   let attesa = 0; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(adatta, 150); });
   function apri(tipo) { nome = tipo; adatta(); }
-  return { apri, scena, saldo, mossa, stagno, tratto, erba, cornice, linguetta, quadretto, coloreDi, stato: () => ({ nome, misura, gira: !!richiesto, dipinti: Object.keys(FONDI).filter((k) => pronti[k]).length, ninfee: [...ninfee].map(([k, n]) => [k, n.aperta, n.vita]) }) };
+  return { apri, scena, saldo, mossa, stagno, tratto, setole, erba, cornice, linguetta, quadretto, coloreDi, stato: () => ({ nome, misura, gira: !!richiesto, dipinti: Object.keys(FONDI).filter((k) => pronti[k]).length, ninfee: [...ninfee].map(([k, n]) => [k, n.aperta, n.vita]) }) };
 })();
