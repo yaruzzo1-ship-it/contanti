@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1b6b45">
+<meta name="theme-color" content="#6d6f92">
 <title>Granino</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192-granino.png">
+<link rel="icon" href="icon-192-granino-quadro.png">
 <style>
   :root { color-scheme: light dark; --sfondo: #fff; --testo: #15201a; --tenue: #5c6b62; --bordo: #cbd5cf; --verde: #1b6b45; --rosso: #b3261e; }
   @media (prefers-color-scheme: dark) { :root { --sfondo: #101512; --testo: #e8eee9; --tenue: #9dada2; --bordo: #33403a; --rosso: #ff8a80; } }
@@ -126,20 +126,24 @@
   dialog:focus { outline: none; }
   [hidden] { display: none !important; }
 </style>
+<link rel="stylesheet" href="tema.css">
 </head>
 <body>
-<div class="alta">
-<header>
-  <h1>Granino: <span id="saldo">—</span></h1>
+<div id="parete" aria-hidden="true"></div>
+<div id="cornicione" aria-hidden="true"></div>
+<header class="cartellino">
+  <h1><i>Granino</i> <span id="saldo">—</span></h1>
   <span id="attesa"></span>
-  <button id="ingranaggio" type="button" aria-label="Impostazioni">⚙️</button>
+  <button id="ingranaggio" type="button" aria-label="Impostazioni"><svg class="i"><use href="#levette"/></svg></button>
 </header>
-<div class="scelta" role="group" aria-label="Cosa segni" id="tipi">
-  <button type="button" data-tipo="uscita">💸<br>Uscita</button>
-  <button type="button" data-tipo="entrata">💰<br>Entrata</button>
-  <button type="button" data-tipo="trasferimento">🔁<br>Trasferisci</button>
-  <button type="button" data-tipo="debiti">🤝<br>Debiti</button>
-</div>
+<div class="alta">
+  <div class="cornice"><canvas id="tela" aria-hidden="true"></canvas></div>
+  <div class="scelta" role="group" aria-label="Cosa segni" id="tipi">
+    <button type="button" data-tipo="uscita"><canvas aria-hidden="true"></canvas>Uscita</button>
+    <button type="button" data-tipo="entrata"><canvas aria-hidden="true"></canvas>Entrata</button>
+    <button type="button" data-tipo="trasferimento"><canvas aria-hidden="true"></canvas>Trasferisci</button>
+    <button type="button" data-tipo="debiti"><canvas aria-hidden="true"></canvas>Debiti</button>
+  </div>
 </div>
 <p id="errore" role="alert" hidden></p>
 
@@ -166,7 +170,7 @@
 
 <div id="debiti" hidden>
   <details id="nuovo">
-    <summary>➕ Nuovo debito di gruppo</summary>
+    <summary>Nuovo debito di gruppo</summary>
     <section class="blocco">
       <h3>Evento</h3>
       <input id="d-nome" maxlength="100" placeholder="Es. regalo per Sofia" aria-label="Nome dell’evento" autocomplete="off">
@@ -187,7 +191,7 @@
   <div class="scelta" role="group" aria-label="Ordina i debiti" id="ordine">
     <button type="button" data-per="amico">Per amico</button>
     <button type="button" data-per="evento">Per evento</button>
-    <button type="button" data-per="rimborsati">✅ Rimborsati</button>
+    <button type="button" data-per="rimborsati">Rimborsati</button>
   </div>
   <ul id="elenco-debiti"></ul>
 </div>
@@ -208,6 +212,10 @@
 </div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="levette" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+  <symbol id="foglia" viewBox="0 0 44 40"><path fill="#3f7f58" d="M22 31L40 27a19 7.500 0 1 1-9-3z"/><path fill="none" stroke="#8cc173" stroke-width="1.500" stroke-linecap="round" d="M6 32q10 5 24 4M8 27l10 3M14 36l6-4M34 34l-9-2"/></symbol>
+  <symbol id="boccio" viewBox="0 0 44 40"><use href="#foglia"/><path fill="var(--f2)" d="M22 4c9 9 9 20 0 27-9-7-9-18 0-27z"/><path fill="var(--f1)" d="M21 7c5 8 5 17 0 23-6-6-6-15 0-23z"/><path fill="#4f8f58" d="M14 19c0 8 4 11 8 12-1-5-3-9-8-12zM30 19c0 8-4 11-8 12 1-5 3-9 8-12z"/></symbol>
+  <symbol id="ninfea" viewBox="0 0 44 40"><use href="#foglia"/><g fill="var(--f2)"><path d="M22 3c6 8 6 18 0 25-6-7-6-17 0-25zM8 7c9 3 14 12 14 22C12 26 7 17 8 7zM36 7c-9 3-14 12-14 22 10-3 15-12 14-22zM1 18c9-2 18 3 21 11-10 3-18-2-21-11zM43 18c-9-2-18 3-21 11 10 3 18-2 21-11z"/></g><g fill="var(--f1)"><path d="M22 7c4 7 4 14 0 20-4-6-4-13 0-20zM11 10c7 3 10 9 11 18-7-3-11-9-11-18zM33 10c-7 3-10 9-11 18 7-3 11-9 11-18zM5 19c7-1 14 3 17 10-8 1-14-3-17-10zM39 19c-7-1-14 3-17 10 8 1 14-3 17-10z"/></g><circle cx="22" cy="21" r="5.500" fill="#c98618"/><circle cx="21.500" cy="20.500" r="4.200" fill="#f8c93f"/></symbol>
   <symbol id="grafico" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/></symbol>
     <symbol id="tabella" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></symbol>
   <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -241,6 +249,10 @@
 </dialog>
 <aside class="pannello" id="p-graf" aria-label="Grafici dei soldi">
   <header><h2>Grafici soldi</h2><button class="ic" data-chiudi aria-label="Chiudi"><svg class="i"><use href="#x"/></svg></button></header>
+  <div class="quadreria" role="group" aria-label="Quali grafici" id="stanze">
+    <button type="button" data-sala="bilanci" aria-pressed="true"><span>Bilanci</span></button>
+    <button type="button" data-sala="categoria" aria-pressed="false"><span>Categoria</span></button>
+  </div>
   <div id="graf"></div>
 </aside>
 
@@ -266,6 +278,7 @@
 </dialog>
 
 <script src="logic.js"></script>
+<script src="quadro.js"></script>
 <script>
 const ANNULLA_MS = 5000;
 const $ = (id) => document.getElementById(id);
@@ -323,12 +336,13 @@ function disegna() {
   const storico = carica('storico', []);
   const saldo = carica('saldo', null);
   const daAnnullare = carica('daAnnullare', []);
-  $('saldo').textContent = saldo === null ? '—' : euro(saldoMostrato(saldo, coda, daAnnullare));
+  const mostrato = saldo === null ? null : saldoMostrato(saldo, coda, daAnnullare);
+  $('saldo').textContent = mostrato === null ? '—' : euro(mostrato);
   const inAttesa = coda.filter((v) => !v.errore).length + daAnnullare.length
     + carica('eventi', []).filter((v) => !v.errore).length + carica('spunte', []).length + carica('cestino', []).length
     + carica('giri', []).filter((v) => !v.errore).length + carica('annullaGiri', []).length;
   $('indietro').hidden = !storico.length;
-  $('attesa').textContent = inAttesa ? `${inAttesa} da inviare` : '';
+  $('attesa').innerHTML = inAttesa ? `<span>${inAttesa} da inviare</span>` : '';
 
   premuti('tipi', 'tipo', tipo);
   document.body.dataset.tipo = tipo;
@@ -341,9 +355,17 @@ function disegna() {
   premuti('nature', 'natura', natura || naturaPredefinita(categoria));
   // "Più usate" per tipo: ognuno mostra solo le sue categorie.
   $('categorie').replaceChildren(...(debito() ? [] : ordinaCategorie(categorieDi(tipo), storico.filter((m) => m.tipo === tipo)))
-    .map((c) => bottone(c, c === categoria, () => { categoria = c; natura = null; disegna(); })));
+    .map((c) => {
+      const b = bottone('', c === categoria, () => { categoria = c; natura = null; disegna(); }), nome = document.createElement('span');
+      nome.textContent = c.slice(c.indexOf(' ') + 1);
+      b.append(quadro.quadretto(c), nome);
+      return b;
+    }));
   disegnaBottone();
   if (debito()) disegnaDebiti();
+  quadro.scena(tipo);
+  quadro.saldo(mostrato);
+  quadro.stagno(ninfee());
 
   const giriScartati = carica('giri', []).filter((g) => g.errore).map((g) => {
     const li = document.createElement('li');
@@ -402,6 +424,34 @@ function disegna() {
   const righe = [...righeMov, ...righeGiro].sort((x, y) => y.dataset.data.localeCompare(x.dataset.data)).slice(0, 10);
   $('ultimi').replaceChildren(...scartati, ...giriScartati, ...righe);
 }
+
+// Le ninfee del quadro: un bocciolo per debito aperto (i 24 più alti), un fiore per ognuno degli ultimi 8 rimborsi.
+// La chiave è l'id del debito. Uno appena creato non ce l'ha ancora: il suo bocciolo aspetta, e il debito vero ne prende il posto.
+const attesi = new Map(), chiavi = new Map(), prese = new Set();
+function ninfee() {
+  const debiti = carica('debiti', null), via = new Set(carica('cestino', []).flatMap((c) => c.ids));
+  if (debiti === null) return null;
+  const rimborsati = carica('rimborsati', null) ?? [];
+  for (const d of [...debiti, ...rimborsati]) {
+    if (chiavi.has(d.id)) continue;
+    const mio = [...attesi].find(([, a]) => a.d.cosa === d.cosa && a.d.chi === d.chi && a.d.importo === d.importo)?.[0];
+    chiavi.set(d.id, mio ?? d.id);
+    if (mio) { attesi.delete(mio); prese.add(mio); }
+  }
+  const nomi = new Map(carica('persone', []).map((p) => [p.id, p.nome]));
+  for (const e of carica('eventi', [])) e.persone.forEach((p, i) => {
+    const k = e.id + '/' + i;
+    if (e.errore) attesi.delete(k);
+    else if (!prese.has(k)) attesi.set(k, { d: { chi: p.nome || nomi.get(p.id) || '', cosa: e.nome, importo: quota(e.totale, e.persone.length + (e.io ? 1 : 0)) }, fino: Date.now() + 30000 });
+  });
+  for (const [k, a] of attesi) if (a.fino < Date.now()) attesi.delete(k);
+  const spunte = new Map(carica('spunte', []).map((s) => [s.id, !!s.riapri]));
+  const voce = (fiorita) => (d) => ({ chiave: chiavi.get(d.id), chi: d.chi, importo: d.importo, fiorita: fiorita(d) });
+  const aperti = [...debiti.filter((d) => !via.has(d.id)).map(voce((d) => spunte.get(d.id) === false)), ...[...attesi].map(([k, { d }]) => ({ chiave: k, chi: d.chi, importo: d.importo, fiorita: false }))];
+  const pagati = rimborsati.filter((d) => !via.has(d.id)).sort((a, b) => (b.pagato || '').localeCompare(a.pagato || '')).slice(0, 8);
+  return [...aperti.sort((a, b) => b.importo - a.importo).slice(0, 24), ...pagati.map(voce((d) => spunte.get(d.id) !== true))];
+}
+const mostraQuadro = () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
 function disegnaConti() {
   const conti = carica('conti', []);
@@ -517,8 +567,11 @@ function disegnaDebiti() {
   $('elenco-debiti').replaceChildren(...inInvio, ...gruppi.flatMap((g) => [testa(g), ...g.voci.map((d) => {
     const li = document.createElement('li');
     const fatta = spuntate.has(d.id);
-    const t = bottone(fatta ? '✓' : '', fatta, () => segna(d, pagati));
+    const t = bottone('', fatta, () => segna(d, pagati));
     t.className = 'tondo';
+    t.innerHTML = `<svg aria-hidden="true"><use href="#${fatta === pagati ? 'boccio' : 'ninfea'}"/></svg>`; // aperta = pagato
+    const [f1, f2] = quadro.coloreDi(d.chi);
+    t.style.cssText = `--f1:${f1};--f2:${f2}`;
     t.setAttribute('aria-label', `${pagati ? 'Non pagato' : 'Pagato'}: ${d.chi}, ${d.cosa}`);
     li.classList.toggle('fatta', fatta);
     const cosa = document.createElement('span');
@@ -617,6 +670,8 @@ function annullaUltimoMovimento() {
   for (const nome of ['daAnnullare', 'coda', 'storico']) salva(nome, stato[nome]);
   $('fatto').hidden = true;
   disegna();
+  if (!ultimoSalvato.prima) quadro.mossa(ultimoSalvato.tipo, true);
+  mostraQuadro();
   invia();
 }
 
@@ -646,6 +701,7 @@ function confermaDebito() {
   document.activeElement.blur();
   mostraFatto(`Salvato: ${e.persone.length} debiti per ${e.nome.slice(0, 30)}`);
   disegna();
+  mostraQuadro();
 }
 
 // Trasferimento tra due conti: va allo script come i debiti, e si può annullare anche dopo.
@@ -664,6 +720,8 @@ function confermaGiro() {
   document.activeElement.blur();
   mostraFatto(`Trasferito: ${euro(g.importo)} da ${g.daNome} a ${g.aNome}`);
   disegna();
+  quadro.mossa('trasferimento');
+  mostraQuadro();
 }
 
 function annullaTrasferimento(id) {
@@ -671,6 +729,7 @@ function annullaTrasferimento(id) {
   for (const nome of ['giri', 'giriFatti', 'annullaGiri']) salva(nome, stato[nome]);
   $('fatto').hidden = true;
   disegna();
+  quadro.mossa('trasferimento', true);
   invia();
 }
 
@@ -693,6 +752,8 @@ function conferma() {
 
   mostraFatto(`Salvato: ${euro(m.importo)}`);
   disegna();
+  quadro.mossa(m.tipo);
+  mostraQuadro();
 }
 
 // Invia la coda. `subito` salta l'attesa di "Annulla" (l'app sta andando in secondo piano).
@@ -792,6 +853,7 @@ $('annulla').onclick = () => {
   }
   if (ultimo.persone) {
     salva('eventi', carica('eventi', []).filter((x) => x.id !== ultimo.id));
+    attesi.clear();
     disegna();
   } else if (ultimo.giro) {
     annullaTrasferimento(ultimo.id);
@@ -801,7 +863,7 @@ $('annulla').onclick = () => {
     for (const nome of ['daAnnullare', 'coda', 'storico']) salva(nome, stato[nome]);
     disegna();
     invia();
-  } else elimina(ultimo.id);
+  } else { elimina(ultimo.id); quadro.mossa(ultimo.tipo, true); }
 };
 
 $('ingranaggio').onclick = () => {
@@ -832,6 +894,17 @@ async function chiediScript(corpo) {
   return r;
 }
 
+let salaScelta = 'bilanci';
+function mostraSala() {
+  premuti('stanze', 'sala', salaScelta);
+  document.querySelectorAll('#graf section').forEach((s) => { s.hidden = s.dataset.sala !== salaScelta; });
+}
+for (const [b, c] of [['bilanci', '⚖️ Bilanci'], ['categoria', '🧺 Categoria']]) document.querySelector(`#stanze [data-sala=${b}]`).prepend(quadro.quadretto(c));
+$('stanze').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (b) { salaScelta = b.dataset.sala; mostraSala(); }
+};
+
 async function leggiNotion(cosa) {
   const box = $(apertura[cosa][2]);
   if (Date.now() - lette[cosa] < 30 * 60 * 1000 && box.children.length) return; // gli indirizzi delle immagini scadono dopo circa un'ora
@@ -841,7 +914,18 @@ async function leggiNotion(cosa) {
     if (!r.grafici) throw new Error('lo script di Google va aggiornato (Nuova versione)');
     lette[cosa] = Date.now();
     const aggiornati = graficiAggiornati(r.graficiAggiornati); // lo script vecchio non la manda: niente riga
-    box.innerHTML = r.grafici.length ? r.grafici.map((i) => `<figure><img src="${esc(i.url)}" alt="${esc(i.didascalia || 'Grafico')}" loading="lazy">${i.didascalia ? `<figcaption>${esc(i.didascalia)}</figcaption>` : ''}</figure>`).join('') + (aggiornati ? `<p class="tenue aggiornati">${esc(aggiornati)}</p>` : '') : '<p class="tenue">Nessuna immagine su Notion.</p>';
+    const grafici = r.grafici.map((i) => {
+      const [, nome, sala, periodo] = /^(.*) · (Bilanci|Categoria) · (.*)$/.exec(i.didascalia || '') || [];
+      return sala ? { url: i.url, didascalia: nome, sala: sala.toLowerCase(), periodo } : i;
+    });
+    $('stanze').hidden = !grafici.some((i) => i.sala); // grafici vecchi, senza sala: tutti in fila
+    if ($('stanze').hidden) salaScelta = 'bilanci';
+    const figura = (i) => `<figure><img src="${esc(i.url)}" alt="${esc(i.didascalia || 'Grafico')}" loading="lazy">${i.didascalia ? `<figcaption>${esc(i.didascalia)}</figcaption>` : ''}</figure>`;
+    box.innerHTML = r.grafici.length ? ['bilanci', 'categoria'].map((sala) => {
+      const suoi = grafici.filter((i) => (i.sala || 'bilanci') === sala);
+      return `<section data-sala="${sala}">${suoi.map((i, n) => (i.periodo && i.periodo !== suoi[n - 1]?.periodo ? `<h3>${esc(i.periodo)}</h3>` : '') + figura(i)).join('')}</section>`;
+    }).join('') + (aggiornati ? `<p class="tenue aggiornati">${esc(aggiornati)}</p>` : '') : '<p class="tenue">Nessuna immagine su Notion.</p>';
+    mostraSala();
   } catch (e) {
     box.textContent = 'Non riesco a leggere Notion: ' + (e.message || 'senza rete');
   }
@@ -973,6 +1057,11 @@ document.addEventListener('visibilitychange', () => {
 
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+for (const [t, colore, velo] of [['uscita', '#a63d1c'], ['entrata', '#1b6b45'], ['trasferimento', '#2a5f9e'], ['debiti', '#5b479c'], ['oro', '#dcb25a'], ['carta', '#fcf7ec'], ['notte', '#2a2632'], ['targa', '#ece2ce'], ['ombra', '#1a1226', .5]]) document.documentElement.style.setProperty('--tratto-' + t, `url(${quadro.tratto(colore, velo)})`);
+document.documentElement.style.setProperty('--cornice', `url(${quadro.cornice()})`);
+document.documentElement.style.setProperty('--erba', `url(${quadro.erba()})`);
+for (const [t, colore] of [['graf', '#1f6a47'], ['mov', '#2a5f9e']]) document.documentElement.style.setProperty('--lingua-' + t, `url(${quadro.linguetta(colore, 7)})`);
+quadro.apri(tipo);
 disegna();
 programmaSpunte();
 if (carica('config', null)) invia();

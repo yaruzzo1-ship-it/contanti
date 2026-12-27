@@ -1,0 +1,128 @@
+/* Granino, il quadro. Tutta l'app sta in una cornice sola: in alto la scena che si anima, sotto il suo prato (o l'acqua) che continua in ombra, con le scritte in avorio. Ciò che scegli prende una pennellata chiara. Si carica dopo gli stili dell'app e li corregge. */
+@font-face { font-family: Karla; src: url(karla.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Firma; src: url(caveat.woff2) format('woff2'); font-display: swap; }
+
+:root {
+  --sfondo: #f3e9d6; --foglio: #fcf7ec; --testo: #2b2433; --tenue: #665766; --bordo: #cdb995; --rosso: #a82a22;
+  --verde: #1b6b45; --su: #fff; --carta: #fcf7ec; --g: #1b6b45; --e: #2a5f9e;
+  --muro: #fbf3e2; --muro-tenue: #f0e6d8; --filo: rgb(251 243 226 / .3); --targa: #fcf7ec; --inchiostro: #2b2433;
+  --giu: 0px; --bordo-q: 10px; --notte: linear-gradient(transparent, transparent); --campo-uscita: var(--notte); --campo-entrata: var(--notte); --campo-trasferimento: var(--notte); --campo-debiti: var(--notte); --chiara: var(--tratto-carta); --largo: min(100vw, 480px); --quadro: calc(var(--largo) * 222 / 375); --alto: calc(var(--quadro) + 74px); --striscia: calc(var(--alto) - var(--largo) * 138 / 375);
+  --cartello: 0 3px 8px rgb(20 10 30 / .3);
+}
+[data-tipo="uscita"] { --accento: #a63d1c; --tratto: var(--tratto-uscita); --scritta: #8f3315; }
+[data-tipo="entrata"] { --accento: #1b6b45; --tratto: var(--tratto-entrata); --scritta: #165a3a; }
+[data-tipo="trasferimento"] { --accento: #2a5f9e; --tratto: var(--tratto-trasferimento); --scritta: #24528a; }
+[data-tipo="debiti"] { --accento: #5b479c; --tratto: var(--tratto-debiti); --scritta: #4e3c8b; }
+body[data-tipo="uscita"] { --parete: #6b2f3c; --campo: var(--campo-uscita); }
+body[data-tipo="entrata"] { --parete: #3b5a38; --campo: var(--campo-entrata); }
+body[data-tipo="trasferimento"] { --parete: #3f5a78; --campo: var(--campo-trasferimento); }
+body[data-tipo="debiti"] { --parete: #33497f; --campo: var(--campo-debiti); }
+@media (prefers-color-scheme: dark) {
+  body[data-tipo="uscita"] { --parete: #41272f; } body[data-tipo="entrata"] { --parete: #25382d; } body[data-tipo="trasferimento"] { --parete: #27374c; } body[data-tipo="debiti"] { --parete: #2e2b4a; }
+  :root { --notte: linear-gradient(rgb(10 6 18 / .34), rgb(10 6 18 / .34)); --chiara: var(--tratto-notte); --sfondo: #1d1a24; --foglio: #2a2632; --testo: #f3ead9; --tenue: #b9acb4; --bordo: #55495c; --rosso: #ff9a8c; --carta: #2a2632; --g: #2f7d57; --e: #3a70b0; --su: #fff; }
+  [data-tipo="uscita"] { --scritta: #ffb08c; } [data-tipo="entrata"] { --scritta: #9fdcb8; } [data-tipo="trasferimento"] { --scritta: #a9cdf5; } [data-tipo="debiti"] { --scritta: #cbbcf5; }
+  #tela, #tipi canvas, #categorie canvas, #stanze canvas { filter: brightness(.8); } 
+}
+
+body { font-family: Karla, system-ui, sans-serif; font-variant-numeric: tabular-nums; padding: 0 34px env(safe-area-inset-bottom) 20px; background: var(--parete); transition: background-color .6s; }
+#parete { position: fixed; left: 50%; top: 0; width: var(--largo); height: 100vh; height: 100lvh; transform: translateX(-50%); z-index: -1; pointer-events: none; background: var(--notte), var(--campo) center top; }
+#cornicione { position: fixed; left: 50%; top: 0; bottom: 0; width: var(--largo); transform: translateX(-50%); z-index: 6; pointer-events: none; border: var(--bordo-q) solid #a8853d; border-image: var(--cornice) 24; box-shadow: inset 0 0 12px rgb(20 10 30 / .5), 0 0 0 100vmax #1c1620; }
+button, input, select, dialog { font-family: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+dialog :focus-visible { outline-color: var(--scritta, var(--testo)); }
+
+/* il cartellino con il saldo, e la tela che scorrendo si accorcia */
+.cartellino { position: sticky; top: 15px; z-index: 6; height: 44px; margin: 15px -18px -59px -2px; gap: 8px; pointer-events: none; }
+.cartellino > * { pointer-events: auto; }
+.cartellino h1 { flex: none; display: flex; align-items: baseline; gap: 9px; margin: 0; padding: 8px 19px 9px 17px; background: var(--chiara) center / 100% 100% no-repeat; font-size: 21px; font-weight: 800; }
+.cartellino h1 i { font: 400 25px/1 Firma, cursive; color: var(--scritta); }
+#attesa { position: absolute; left: 0; top: 49px; font-size: 13px; white-space: nowrap; }
+#attesa:not(:empty)::before { content: none; }
+#attesa span { padding: 4px 12px; background: var(--chiara) center / 100% 100% no-repeat; color: var(--testo); }
+#ingranaggio { width: 44px; margin-left: auto; padding: 0; display: grid; place-items: center; border: 0; background: var(--chiara) center / 100% 100% no-repeat; }
+.alta { top: calc(var(--striscia) - var(--alto) + var(--giu)); height: var(--alto); margin: 0 -34px 0 -20px; padding: 0; border: 0; background: var(--notte), var(--campo) center top, var(--parete); transition: top .45s cubic-bezier(.2, .8, .3, 1), background-color .6s; }
+.alta::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 16px; background: inherit; -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); pointer-events: none; } /* chi scorre sparisce nell'ombra, senza una riga */
+#tela { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--largo) * 280 / 375); }
+#tipi { position: absolute; left: 16px; right: 16px; bottom: 5px; margin: 0; gap: 6px; }
+#tipi button { min-height: 64px; padding: 2px 0 3px; border: 0; border-radius: 0; background: none; color: var(--muro); text-align: center; font-size: 14px; line-height: 1.2; font-weight: 700; }
+#tipi button > * { pointer-events: none; }
+#tipi canvas { display: block; width: 100%; height: 42px; margin-bottom: 2px; object-fit: fill; }
+
+/* sulla parete si scrive in avorio, senza riquadri */
+#movimento, #debiti, #storia, .basso, .pannello { color: var(--muro); --tenue: var(--muro-tenue); --bordo: var(--filo); }
+.blocco { margin: 15px 0 0; padding: 0; border: 0; background: none; }
+.blocco h3, #storia h2, .pannello h2 { margin: 0 0 6px; font: 400 27px/1 Firma, cursive; text-transform: none; letter-spacing: 0; color: var(--muro); }
+.blocco h3::before { width: 24px; height: 24px; margin-right: 9px; border: 1.5px solid var(--muro); border-radius: 50%; background: none; font: 700 14px/21px Karla, sans-serif; vertical-align: 3px; color: var(--muro); }
+#errore { margin: 12px 0 0; padding: 12px 16px; background: var(--chiara) center / 100% 100% no-repeat; }
+
+/* si scrive su pennellate di bianco, stese sul prato */
+#importo, #nota, #conto-da, #conto-a, #nuovo input, #blocco-versi select { border: 0; border-radius: 0; background: var(--chiara) center / 100% 100% no-repeat; color: var(--testo); font-family: inherit; padding-inline: 18px; }
+#conto-da, #conto-a, #blocco-versi select { border-right: 16px solid transparent; background-origin: border-box; }
+#importo { min-height: 76px; padding-block: 0 4px; font-size: 42px; font-weight: 800; background: var(--tratto) center calc(100% - 10px) / calc(100% - 70px) 6px no-repeat, var(--chiara) center / 100% 100% no-repeat; }
+dialog input, dialog select, #modifica input, #modifica select, #modifica-n input, #modifica-n select { background: var(--foglio); border-radius: 3px; font-family: inherit; }
+input::placeholder { color: #665766; opacity: 1; }
+@media (prefers-color-scheme: dark) { input::placeholder { color: #b9acb4; } :root { --targa: #ece2ce; } }
+button { border-radius: 3px; }
+
+/* le categorie: macchie di colore con il soggetto dentro */
+#categorie { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 6px; }
+:is(#categorie, #stanze) button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; min-height: 0; padding: 4px 4px 6px; border: 0; border-radius: 0; background: none; font-size: 13.5px; line-height: 1.15; }
+:is(#categorie, #stanze) canvas { display: block; width: 100%; height: 46px; object-fit: cover; }
+:is(#categorie, #stanze) span { margin: 3px auto 0; padding: 0 2px; }
+@media (max-width: 350px) { #categorie button { font-size: 12px; padding-inline: 0; } #categorie { gap: 6px 3px; } #categorie span { padding: 0; } #tipi button { font-size: 13px; } }
+/* ciò che scegli prende una pennellata chiara; il resto una d'ombra */
+#persone button, #ordine button, #nature button, #indietro, #annulla, #mov-altri, .pannello .ic, #elenco-debiti .ic { border: 0; border-radius: 0; background: var(--tratto-ombra) center / 100% 100% no-repeat; color: var(--muro); font-size: 15px; }
+.pannello .ic, #elenco-debiti .ic { background: none; }
+#ordine button, #nature button { font-size: 14px; padding: 8px 2px; }
+#persone button { min-height: 44px; padding-inline: 14px; }
+#tipi button[aria-pressed="true"], :is(#categorie, #stanze) button[aria-pressed="true"], #persone button[aria-pressed="true"], #ordine button[aria-pressed="true"], #nature button[aria-pressed="true"] { background: var(--scelta, var(--tratto-carta)) center / 100% 100% no-repeat; color: var(--inchiostro); font-weight: 700; }
+
+/* in primo piano l'erba in controluce; il tasto è una pennellata d'oro */
+.basso:not(:has(> :not([hidden]))) { display: none; }
+.basso { z-index: 3; margin: 26px -34px 0 -20px; padding: 6px 34px calc(var(--bordo-q) + 10px) 20px; background: linear-gradient(rgb(16 10 22 / .42), rgb(16 10 22 / .42)), var(--campo) center top, var(--parete); transition: background-color .6s; }
+.basso::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 22px; background: var(--erba) center bottom / 480px 26px repeat-x; pointer-events: none; }
+.basso::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 18px; background: linear-gradient(rgb(16 10 22 / .42), transparent); pointer-events: none; }
+#conferma { min-height: 58px; border: 0; background: var(--tratto-oro) center / 100% 100% no-repeat; color: var(--inchiostro); font-weight: 800; font-size: 19px; }
+#conferma:disabled { opacity: .6; }
+#conferma:active:not(:disabled) { transform: translateY(1px); }
+#fatto { gap: 8px; }
+
+/* elenchi: righe scritte sulla parete */
+#storia { margin: 18px 0 26px; } #storia:has(#ultimi:empty) { display: none; } #ultimi { margin: 4px 0 0; }
+li, #elenco-debiti li { border: 0; border-bottom: 1px solid var(--filo); border-radius: 0; }
+#debiti { padding-bottom: 10px; } body::after { content: ''; display: block; height: var(--bordo-q); }
+li button { background: var(--foglio); } li button.voce { background: none; min-height: 46px; font-size: 15px; }
+#nuovo { margin-top: 14px; border: 0; padding: 0; }
+#nuovo summary { padding: 12px 2px; border-bottom: 1px solid var(--filo); color: var(--muro); font: 400 27px/1 Firma, cursive; cursor: pointer; }
+.azione { top: calc(var(--striscia) + 6px + var(--giu)); transition: top .45s cubic-bezier(.2, .8, .3, 1); z-index: 4; border-radius: 0; padding-inline: 16px 10px; background: var(--tratto-carta) center / 100% 100% no-repeat; color: var(--inchiostro); }
+.azione button { background: none; border-color: var(--inchiostro); }
+#ti-devono { margin: 16px 0 10px; font-size: 23px; font-weight: 800; }
+#ordine { margin: 0; } #elenco-debiti { margin: 0 0 24px; }
+#elenco-debiti li { padding: 2px 2px 2px 0; margin: 0; min-height: 54px; font-size: 16px; }
+#elenco-debiti li.testa { border: 0; padding: 16px 2px 0; font-size: 17px; color: var(--muro); }
+#elenco-debiti li.testa span:first-child { flex: 1; min-width: 0; font: 400 26px/1.1 Firma, cursive; }
+#elenco-debiti .tondo, #elenco-debiti .fatta .tondo { width: 48px; min-height: 48px; padding: 0; border: 0; background: none; }
+#elenco-debiti .tondo svg { display: block; width: 44px; height: 40px; margin: auto; filter: drop-shadow(0 2px 3px rgb(20 10 30 / .5)); }
+#elenco-debiti .cosa small { font-size: 13px; }
+#elenco-debiti li.testa .ic { min-width: 44px; min-height: 44px; border: 0; margin-right: -8px; }
+
+/* linguette: la cornice si allarga in due tavolette dipinte; ognuna apre un altro quadro */
+.maniglia { right: calc((100vw - var(--largo)) / 2); width: 28px; height: min(24vh, 176px) !important; padding: 0; border: 4px solid #a8853d; border-image: var(--cornice) 24; border-right-width: 0; border-radius: 0; background: var(--lingua) center / cover, var(--c); color: #fff; font-size: 14px; box-shadow: -2px 3px 8px rgb(20 10 30 / .45); }
+#m-graf { top: calc(var(--alto) + 14px); --lingua: var(--lingua-graf); } #m-mov { top: calc(var(--alto) + 24px + min(24vh, 176px)); --lingua: var(--lingua-mov); }
+.pannello { border: var(--bordo-q) solid #a8853d; border-image: var(--cornice) 24; border-radius: 0; background: var(--notte), var(--campo) center top, var(--sala); box-shadow: -6px 0 26px rgb(20 10 30 / .5); }
+#p-graf { --sala: #3b5a38; --campo: var(--campo-entrata); } #p-mov { --sala: #3f5a78; --campo: var(--campo-trasferimento); }
+.pannello h2 { font-size: 34px; margin: 0; } .pannello .ic { min-width: 44px; min-height: 44px; }
+#p-graf { padding-inline: 4px; }
+.pannello figure { margin: 0 0 24px; }
+.pannello figcaption { width: fit-content; max-width: 92%; margin: 9px auto 0; padding: 6px 18px 7px; background: var(--tratto-carta) center / 100% 100% no-repeat; color: var(--inchiostro); font-size: 14px; text-align: center; }
+.pannello img { margin: 0; border: 0; border-radius: 0; box-shadow: 0 5px 14px rgb(20 10 30 / .5); }
+#stanze[hidden] { display: none !important; }
+#stanze { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 4px 4px; } #stanze canvas { height: 70px; } #stanze button { font-size: 16px; } #stanze span { padding: 2px 12px; }
+#graf h3 { margin: 20px 6px 10px; font: 400 29px/1 Firma, cursive; color: var(--muro); }
+#mov-altri { width: 100%; margin-top: 12px; }
+.mov { margin: 0; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--filo) !important; border-radius: 0; background: none; }
+.mov.uscita b { color: #ffe3da; } .mov.entrata b { color: #d2f3da; }
+@media (prefers-color-scheme: dark) { :root { --scelta: var(--tratto-targa); } .pannello img { filter: brightness(.86); } }
+dialog, #modifica, #modifica-n { border: 10px solid #a8853d; border-image: var(--cornice) 24; border-radius: 0; }
+#modifica h3, #modifica-n h3 { color: var(--scritta, var(--testo)); }
+@media (prefers-reduced-motion: reduce) { .alta, .azione, body { transition: none; } }
