@@ -324,6 +324,16 @@
   <form method="dialog" id="modulo">
     <label>Indirizzo dello script <input id="url" type="url" required pattern="https://script\.google\.com/.+" placeholder="https://script.google.com/macros/s/…/exec"></label>
     <label>Chiave segreta <input id="chiave" type="password" required minlength="13" autocomplete="off"></label>
+    <details id="reimposta">
+      <summary>Parola d’ordine dimenticata?</summary>
+      <p>Non è scritta da nessuna parte, quindi non si recupera: se ne sceglie una nuova. I dati restano tutti.</p>
+      <ol>
+        <li>Dal computer apri Google Drive, cartella <b>AUTOMAZIONI PER NOTION</b>, e apri lo script <b>Contanti</b>.</li>
+        <li><b>Impostazioni progetto</b> (l’ingranaggio), in fondo <b>Proprietà dello script</b>: aggiungi <b>PASSWORD</b> con la parola nuova, almeno 8 caratteri, e salva.</li>
+        <li>Torna all’<b>Editor</b>, apri <b>Code</b>, scegli la funzione <b>setup</b> e premi <b>Esegui</b>.</li>
+      </ol>
+      <p>La vecchia smette subito di valere e il blocco di 3 ore si toglie.</p>
+    </details>
     <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button></div>
   </form>
 </dialog>
