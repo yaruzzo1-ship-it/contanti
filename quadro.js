@@ -78,7 +78,7 @@ const quadro = (() => {
   const LUCI = {
     entrata: { tetto: ['#fff0a8', '#f4c552', '#a8755a'], corpo: ['#f9d877', '#dfa347', '#7f638f'], gronda: '#8a5f77', accenti: ['#f59f62', '#e58fae', '#8d7fc4', '#fff7cf'] },
     uscita: { tetto: ['#ffd36b', '#d2603f', '#6e3a6e'], corpo: ['#f08a45', '#97405a', '#4c2f6b'], gronda: '#47265c', accenti: ['#ff7a3c', '#ffb74d', '#7b5bc0', '#e2506a'] },
-    trasferimento: { tetto: ['#f0dcc4', '#b79fae', '#6d7ba6'], corpo: ['#dcc0a8', '#9489a8', '#55668f'], gronda: '#50608a', accenti: ['#f0b9a0', '#9cc4dc', '#c9a7cf', '#fbeed5'] },
+trasferimento: { tetto: ['#fff8f0', '#eadbe2', '#9fa9d0'], corpo: ['#e0b08c', '#a97f86', '#66669a'], gronda: '#5a5a8c', accenti: ['#ffd9c4', '#b9c8ea', '#d8b4cc', '#fffaf0'] },
   };
   function* covone(nome) {
     const l = LUCI[nome], s = foglio(CW, CA), x = foglio(CW, CA, S);
@@ -99,6 +99,7 @@ const quadro = (() => {
   const sfoca = (s, q) => { const p = foglio(L / q, A / q); p.imageSmoothingQuality = 'high'; p.drawImage(s.canvas, 0, 0, L / q, A / q); s.imageSmoothingQuality = 'high'; s.drawImage(p.canvas, 0, 0, L, A); };
 
   // ---- fondi
+  const PIOPPI = [[20, 52, '#cf9432', '#5f7fb8'], [66, 84, '#d9a03a', '#c2674c'], [112, 26, '#c98a2c', '#4f78b4'], [158, 66, '#dba844', '#b8604a'], [204, 8, '#d2952e', '#5a7cb6'], [252, 58, '#6f9a52', '#c06a50'], [300, 30, '#d9a03a', '#4f78b4'], [350, 74, '#cf9432', '#b8604a']]; // dove, cima, foglie, riflesso
   const FONDI = {
     entrata(s) {
       s.fillStyle = sfuma(s, 0, 0, 0, 122, [0, '#79b6d6'], [.5, '#b5dbdf'], [1, '#fde3c0']); s.fillRect(0, 0, L, 124);
@@ -117,35 +118,77 @@ const quadro = (() => {
       s.fillStyle = sfuma(s, 0, 122, 0, A, [0, '#f6a257'], [.3, '#d96a4c'], [.65, '#a94a5e'], [1, '#6c3a6c']); s.fillRect(0, 122, L, A);
       forma(s, '#ffc36a', 'M0 132Q80 126 170 136Q90 144 0 142Z'); forma(s, '#4a2c66', 'M150 200Q200 190 262 200Q330 232 356 262Q270 262 190 232Z'); forma(s, '#5a3570', 'M48 162Q84 158 104 163Q124 176 126 182Q92 180 56 170Z');
     },
-    trasferimento(s) {
-      s.fillStyle = sfuma(s, 0, 0, 0, 124, [0, '#a9c3dc'], [.6, '#d2d9e4'], [1, '#f2e2da']); s.fillRect(0, 0, L, 126);
-      [[80, 40, 80, 14, '#dfe5ec'], [260, 60, 90, 14, '#f4e6df'], [330, 26, 60, 10, '#c4d0e4']].forEach(([a, b, w, h, k]) => macchia(s, a, b, w, h, k));
-      forma(s, '#b4c4d6', 'M0 104Q70 90 150 102T375 96V130H0Z');
-      [128, 150, 168, 190, 208, 230, 250].forEach((a, i) => { const h = [46, 60, 52, 66, 50, 58, 42][i], w = 7 + i % 3; s.fillStyle = i % 2 ? '#83a0b0' : '#97aec2'; s.beginPath(); s.moveTo(a, 118 - h); s.quadraticCurveTo(a + w * 1.7, 104, a + 2, 121); s.lineTo(a - 2, 121); s.quadraticCurveTo(a - w * 1.7, 104, a, 118 - h); s.fill(); });
-      forma(s, '#c98f86', 'M20 110l12-9 14 9zM336 108l10-8 13 8z'); forma(s, '#efe3da', 'M23 110h20v10H23zM338 108h18v11h-18z');
-      s.fillStyle = sfuma(s, 0, 122, 0, A, [0, '#cfd9cf'], [.4, '#a9bfae'], [1, '#7894a0']); s.fillRect(0, 120, L, A);
-      forma(s, '#e6cfc4', 'M0 200Q190 186 375 200V216Q190 204 0 218Z'); forma(s, '#d9c1c2', 'M0 214Q190 202 375 214V222Q190 212 0 226Z');
-      forma(s, '#7f8fb4', 'M40 186Q80 180 126 190Q90 198 46 194ZM262 186Q300 180 352 190Q310 198 268 194Z');
+    trasferimento(s) { // Covoni, effetto di neve al mattino
+      s.fillStyle = sfuma(s, 0, 0, 0, 122, [0, '#a9bfe0'], [.55, '#d9d6e6'], [1, '#fbdcc6']); s.fillRect(0, 0, L, 124);
+      [[80, 40, 80, 12, '#e8e2ec'], [270, 58, 90, 12, '#fbe4da'], [330, 26, 60, 9, '#c4d0ea']].forEach(([a, b, w, h, k]) => macchia(s, a, b, w, h, k));
+      forma(s, '#a3b3d8', 'M0 104Q70 90 150 102T375 96V130H0Z');
+      forma(s, '#7487b4', 'M0 116Q20 104 40 112Q60 102 84 113L150 117Q190 106 232 114Q270 104 306 114Q340 104 375 112V130H0Z');
+      forma(s, '#8a5f74', 'M22 119v-9h24v9zM112 120v-8h20v8zM322 119v-9h26v9z'); forma(s, '#fff6ee', 'M17 111l16-11 17 11zM108 113l13-9 14 9zM317 111l17-11 18 11z');
+      s.fillStyle = sfuma(s, 0, 120, 0, A, [0, '#fdeee4'], [.35, '#e4e0ee'], [1, '#a9b6da']); s.fillRect(0, 120, L, A);
+      forma(s, '#d5c0ce', 'M0 200Q190 186 375 200V218Q190 204 0 220Z'); forma(s, '#fff7ef', 'M0 134Q120 126 375 138V148Q160 140 0 146Z');
+      forma(s, '#8494cc', 'M34 184Q80 178 134 190Q90 200 42 194ZM258 184Q304 178 362 190Q312 200 264 194Z');
     },
     debiti(s) {
       s.fillStyle = sfuma(s, 0, 0, 0, A, [0, '#3d7a6c'], [.25, '#4f8fa0'], [.6, '#4a78a4'], [1, '#3f5b94']); s.fillRect(0, 0, L, A);
       [[30, 30, 60, 46, '#2f6a50'], [120, 14, 60, 30, '#3f8058'], [220, 20, 70, 34, '#2f6d5a'], [330, 26, 70, 48, '#3a7a50'], [180, 128, 76, 26, '#a6b9d8'], [262, 162, 60, 18, '#d9b4c8'], [70, 172, 70, 20, '#8f8ec8'], [320, 118, 50, 20, '#5d6fb4'], [130, 214, 90, 18, '#5a57a0'], [300, 222, 80, 18, '#6f9fb0'], [40, 112, 44, 16, '#3f7f70']].forEach(([a, b, w, h, k]) => macchia(s, a, b, w, h, k));
       sfoca(s, 15);
     },
+    estratti(s) { // Impressione, sole nascente: il porto, le gru nella nebbia
+      s.fillStyle = sfuma(s, 0, 0, 0, 118, [0, '#8fa3bb'], [.45, '#b4aeb6'], [.8, '#d99f86'], [1, '#a9a3ad']); s.fillRect(0, 0, L, 120);
+      [[250, 40, 110, 14, '#e6a884'], [90, 30, 90, 12, '#9db0c4'], [320, 74, 70, 10, '#e9b08e'], [120, 78, 90, 12, '#b7a9b2']].forEach(([a, b, w, h, k]) => macchia(s, a, b, w, h, k));
+      forma(s, '#74889f', 'M0 118V86l5-4 4 6v14l12-2V62l3-1 1 40 16-3V74l3-1 1 26 20 2V84l3 0v20l26 4 20-2v12zM375 118V70l-4-1-2 30-14 3V58l-3 0-2 44-18-2V80l-3 0v22l-26 5-10-2v13z');
+      for (const [a, b, w] of [[30, 58, 26], [352, 50, 30], [60, 70, 22]]) macchia(s, a, b, w, 9, '#8496ac', -.5);
+      s.fillStyle = sfuma(s, 0, 114, 0, A, [0, '#93a4b2'], [.3, '#7893a6'], [1, '#48667f']); s.fillRect(0, 114, L, A);
+      forma(s, '#5f7d92', 'M0 150Q120 142 230 152T375 150V160Q240 164 0 162Z'); forma(s, '#a9a6b0', 'M170 120Q250 116 340 122V130Q250 134 176 128Z');
+    },
+    abbonamenti(s) { // La gazza: la siepe sotto la neve e l'ombra azzurra
+      s.fillStyle = sfuma(s, 0, 0, 0, 120, [0, '#cfd9e6'], [.6, '#ece6e2'], [1, '#fdeed6']); s.fillRect(0, 0, L, 130);
+      [[20, 44, '#7f8db0', 66], [66, 30, '#98a0bd', 60], [120, 36, '#a99fb4', 46], [176, 26, '#8a95b5', 56], [318, 28, '#7c8aae', 64], [362, 40, '#98a0bd', 50]].forEach(([a, b, k, h]) => { s.strokeStyle = '#5f5670'; s.lineWidth = 5; s.beginPath(); s.moveTo(a, 128); s.quadraticCurveTo(a + 3, 90, a - 2, b); s.stroke(); macchia(s, a, b + h * .4, 25, h * .44, k); macchia(s, a - 6, b + h * .22, 18, h * .2, '#fbf5ee'); });
+      forma(s, '#c9a78e', 'M206 122V98h84v24z'); forma(s, '#a4887e', 'M262 122V98h28v24z'); forma(s, '#fffaf2', 'M198 100l16-20h68l18 20z'); forma(s, '#9b7468', 'M226 82v-12h9v12zM268 82v-13h8v13z');
+      forma(s, '#fdf6ec', 'M0 116Q180 108 375 118V280H0Z');
+      forma(s, '#77708c', 'M112 130Q200 124 300 130T375 128V152Q250 158 112 154Z'); forma(s, '#77708c', 'M0 132Q20 128 38 131V154Q18 157 0 155Z'); // la siepe, aperta dove sta il cancello
+      forma(s, '#fffdf7', 'M110 130Q150 118 200 125Q250 116 300 124T375 122V135Q300 130 250 135T110 137ZM0 126Q20 121 40 127V136Q18 131 0 137Z');
+      s.fillStyle = sfuma(s, 0, 154, 0, A, [0, '#fff6e6'], [.3, '#ecebf2'], [1, '#aebcdc']); s.fillRect(0, 155, L, A);
+      forma(s, '#9db0dc', 'M108 158Q240 154 375 160V178Q240 170 124 176ZM0 158Q20 156 34 158L46 176Q18 178 0 178Z'); forma(s, '#a8b9e0', 'M42 158L58 192H122L106 158Z'); forma(s, '#fff6e6', 'M48 162L62 188H72L56 162ZM76 162L90 188H100L86 162Z');
+    },
+    grafici(s) { // I pioppi sull'Epte: alti e bassi come le barre dei grafici, e sotto il riflesso
+      s.fillStyle = sfuma(s, 0, 0, 0, 140, [0, '#8fbfe2'], [.55, '#cfe0e8'], [1, '#fbdcc0']); s.fillRect(0, 0, L, 144);
+      [[70, 34, 70, 12, '#fdeee0'], [250, 22, 80, 11, '#f7e6e2'], [330, 74, 60, 12, '#fbe2cc'], [150, 88, 80, 10, '#e6d6e4']].forEach(([a, b, w, h, k]) => macchia(s, a, b, w, h, k));
+      for (let i = 0; i < 26; i++) macchia(s, i * 15, 122 - 16 * Math.sin(i * .36) ** 2, 8, 17 + 12 * Math.sin(i * .36) ** 2, i % 3 ? '#9a9fc0' : '#b7a6b8'); // il filare lontano, che fa la curva
+      s.fillStyle = sfuma(s, 0, 146, 0, A, [0, '#c3d3dc'], [.35, '#86aac4'], [1, '#48708e']); s.fillRect(0, 146, L, A);
+      PIOPPI.forEach(([a, su, k, giu]) => { const h = 142 - su; macchia(s, a, su + h * .47, 13, h * .49, k); macchia(s, a - 4, su + h * .42, 6, h * .38, '#f0c561'); macchia(s, a, 152 + h * .3, 12, h * .32, giu); });
+      forma(s, '#7f9a48', 'M0 138Q90 132 190 137T375 134V149Q240 154 120 149T0 151Z'); forma(s, '#c9c667', 'M0 137Q90 131 190 136T375 133V139Q240 143 120 140T0 142Z');
+    },
+    porta(s) { // La cattedrale di Rouen, il portale al sole del mattino
+      s.fillStyle = sfuma(s, 0, 0, L, 40, [0, '#86addb'], [1, '#b9cfe6']); s.fillRect(0, 0, L, A);
+      s.fillStyle = sfuma(s, 40, 0, 340, 60, [0, '#f7dfa8'], [.45, '#e6bd93'], [1, '#94a0cc']); s.beginPath(); s.moveTo(34, A); s.lineTo(34, 30); s.lineTo(52, 0); s.lineTo(326, 0); s.lineTo(342, 34); s.lineTo(342, A); s.fill();
+      for (const a of [40, 78, 112, 256, 292, 330]) { forma(s, '#8a86b6', `M${a} 0h7v230h-7z`); forma(s, '#fff0c4', `M${a - 5} 0h5v230h-5z`); } // i contrafforti: una costola al sole e una in ombra
+      forma(s, '#b98a8c', 'M124 44Q187 -34 250 44V60H124Z'); macchia(s, 187, 36, 34, 32, '#7a5a7c'); macchia(s, 187, 36, 27, 25, '#c98a5e'); for (let i = 0; i < 8; i++) { s.strokeStyle = '#5f4a74'; s.lineWidth = 3; s.beginPath(); s.moveTo(187, 36); s.lineTo(187 + Math.cos(i * .785) * 27, 36 + Math.sin(i * .785) * 25); s.stroke(); }
+      forma(s, '#fbe6b4', 'M187 52L262 152H112Z'); forma(s, '#a886a4', 'M187 70L240 146H134Z'); // la ghimberga sopra il portale
+      for (const [a, w] of [[74, 24], [300, 24]]) { forma(s, '#f3d5a4', `M${a} 92L${a + w + 10} 150H${a - w - 10}Z`); forma(s, '#5c4a78', `M${a - w} 224V166Q${a - w + 2} 132 ${a} 118Q${a + w - 2} 132 ${a + w} 166V224Z`); }
+      for (const [k, w, t] of [['#e9c08c', 62, 88], ['#a77d92', 54, 97], ['#f2d29c', 47, 105], ['#6a5080', 41, 112]]) forma(s, k, `M${187 - w} 226V${t + 62}Q${187 - w + 4} ${t + 22} 187 ${t}Q${187 + w - 4} ${t + 22} ${187 + w} ${t + 62}V226Z`);
+      s.fillStyle = sfuma(s, 0, 214, 0, A, [0, '#c9a894'], [1, '#6d6a98']); s.fillRect(0, 216, L, A);
+    },
   };
   const ACCENTI = {
     entrata: (a, b) => (b < 106 ? CIELO : PRATO), uscita: (a, b) => (b < 112 ? FUOCO : BRACE), trasferimento: () => BRINA, debiti: () => ACQUA,
+    estratti: (a, b) => (b < 112 ? ALBA : PORTO), abbonamenti: () => BRINA, porta: () => PIETRA, grafici: (a, b) => (b < 146 ? OTTOBRE : PORTO),
   };
+  const [OTTOBRE, ALBA, PORTO, PIETRA] = [['#ffe7a0', '#f2b45a', '#a9c878', '#f6cdb4'], ['#f2a07c', '#c4cede', '#f6c9a4'], ['#a9c4c8', '#5b7fa0', '#c98f86', '#8fb0b4'], ['#fff2c8', '#8fa6dc', '#e8a58c', '#c9a0c0']].map((l) => l.map(rgb));
   const [CIELO, PRATO, FUOCO, BRACE, BRINA, ACQUA] = [['#ffd9c9', '#cfe9f4', '#fff6df'], ['#f7a35c', '#8fbf5e', '#f7ecab', '#b58cc0', '#e8836a'], ['#ffe08a', '#ff8f6b', '#9a86cf'], ['#ff9a4a', '#7a55b5', '#e8556a', '#ffc46a'], ['#f6d2b8', '#8fb0d8', '#c3dcb4', '#e2b4c4', '#fff4e4'], ['#7fd0c0', '#8a7fd0', '#e6b9d2', '#bfe0e8', '#4aa070']].map((l) => l.map(rgb));
   const onde = (a, b) => Math.sin(a * .021 + b * .05) * .22;
   const VERSI = {
     entrata: (a, b) => (b < 98 ? onde(a, b) - .12 : b < 122 ? 1.45 + onde(a, b) : onde(a, b) * .5 + (b > 175 ? (a - 187) * -.0016 : 0)),
     uscita: (a, b) => (b < 104 ? onde(a, b) : b < 122 ? .15 : onde(a, b) * .5),
-    trasferimento: (a, b) => (b < 120 && b > 56 && Math.abs(a - 189) < 74 && Math.sin((a - 128) * .31) > -.2 ? 1.5 : onde(a, b) * .7),
+    trasferimento: (a, b) => (b < 98 ? onde(a, b) : b < 122 ? 1.45 + onde(a, b) : onde(a, b) * .5),
+    estratti: (a, b) => (b < 60 ? onde(a, b) - .3 : b < 114 ? (Math.abs(a - 190) > 90 ? 1.4 : -.2) + onde(a, b) : onde(a, b) * .3),
+    abbonamenti: (a, b) => (b < 118 ? 1.3 + onde(a, b) * 1.6 : b < 156 ? (b > 136 ? 1.2 : .1) + onde(a, b) : onde(a, b) * .5),
+    porta: (a, b) => (b > 216 ? onde(a, b) * .4 : a < 34 || a > 342 ? onde(a, b) : b > 84 && Math.abs(a - 187) < 70 ? Math.atan2(b - 170, (a - 187) * .8) + 1.57 : 1.57 + onde(a, b) * .5),
+    grafici: (a, b) => (b > 146 ? onde(a, b) * .3 : b > 132 ? .1 + onde(a, b) : PIOPPI.some(([p, su]) => Math.abs(a - p) < 14 && b > su) ? 1.2 + onde(a, b) * 2 : onde(a, b) - .15),
     debiti: (a, b) => (b < 60 ? 1.5 + onde(a, b) : onde(a, b) * .35),
   };
-  const PASSI = { trasferimento: [[13, 6.5, 6.5, 22], [8, 4, 4.6, 30], [4.5, 2.8, 5, 40]], altri: [[24, 7.5, 8, 24], [15, 4.4, 5.6, 32], [9, 2.6, 5.6, 40]] };
-  const SOLI = { entrata: [298, 82, 13, ['#fff3c4', '#ffe79a', '#fffbe6', '#ffd98a'], ['#fff1c9', '#ffe3b8', '#fbe9d8']], uscita: [74, 98, 16, ['#ff7a3a', '#f4552f', '#ff9a4a', '#ffb765'], ['#ffd58a', '#ffb56a', '#ffe49a']] };
+  const FINE = [[13, 6.5, 6.5, 22], [8, 4, 4.6, 30], [4.5, 2.8, 5, 40]], PASSI = { trasferimento: FINE, abbonamenti: FINE, porta: FINE, grafici: FINE, estratti: [[24, 6.5, 8, 22], [14, 4, 5.6, 28], [8, 2.6, 5.6, 34]], altri: [[24, 7.5, 8, 24], [15, 4.4, 5.6, 32], [9, 2.6, 5.6, 40]] };
+  const SOLI = { estratti: [246, 74, 11, ['#ff5a2c', '#f0472a', '#ff7a44', '#ff8f58'], ['#f7a27e', '#eeb294', '#e79a80']], entrata: [298, 82, 13, ['#fff3c4', '#ffe79a', '#fffbe6', '#ffd98a'], ['#fff1c9', '#ffe3b8', '#fbe9d8']], uscita: [74, 98, 16, ['#ff7a3a', '#f4552f', '#ff9a4a', '#ffb765'], ['#ffd58a', '#ffb56a', '#ffe49a']] };
 
   const pronti = {}; // fondi e covoni già dipinti
   const tele = {}; // quelli a metà
@@ -168,10 +211,24 @@ const quadro = (() => {
       lungoArco(-17, 3.4, ['#a7d6b0', '#8cc7a4', '#c3e4c0']);
       for (let i = 0; i < 26; i++) { const b = 98 + r() * 176, a = r() * L; foglia(x, a, b, (9 + r() * 10) * (.6 + b / 380), i * 7 + 3, .85); }
       for (let i = 0; i < 30; i++) { const a = i < 15 ? r() * 70 : L - r() * 80; colpo(x, a, 10 + r() * 66, 1.57 + (r() - .5) * .16, 34, 2.4, rgb(['#5c9a55', '#8fbd62', '#3a7a4c'][i % 3]), r, .05); }
+    } else if (nome === 'estratti') { // il riflesso del sole, a tratti staccati, e una barca lontana
+      for (let i = 0; i < 26; i++) { const b = 120 + i * 3.1; colpo(x, 246 + Math.sin(i * 1.9) * (4 + i * .5) , b, (r() - .5) * .2, 12 + r() * 14 - i * .2, 2.6, rgb(['#ff6a3a', '#f78a5c', '#ffa678'][i % 3]), r); }
+      for (let i = 0; i < 60; i++) colpo(x, r() * L, 124 + r() * 100, (r() - .5) * .16, 16 + r() * 14, 2, rgb(['#4f6f88', '#9fb6c0', '#5f8296'][i % 3]), r);
+      barca(x, 74, 140, .5, '#5a7086');
+    } else if (nome === 'abbonamenti') { // il cancelletto con la neve sui pioli
+      for (const a of [44, 106]) { colpo(x, a, 142, 1.57, 46, 5, rgb('#6a5360'), r); macchia(x, a, 119, 4.6, 3, '#fffaf2'); }
+      for (let i = 0; i < 5; i++) { const b = 126 + i * 7; colpo(x, 75, b, .02, 64, 3, rgb(i % 2 ? '#7c6470' : '#66505e'), r); colpo(x, 75, b - 2.4, .02, 58, 1.8, rgb('#fffaf2'), r); }
+      for (let i = 0; i < 40; i++) colpo(x, r() * L, 160 + r() * 60, (r() - .5) * .3, 12, 2, rgb(['#fffdf6', '#c6d2ee', '#ffeed8'][i % 3]), r);
+    } else if (nome === 'grafici') { // i fusti sottili, il ciglio e le increspature che tagliano i riflessi
+      for (const [a, su] of PIOPPI) { colpo(x, a + 1, (su + 176) / 2, 1.57, 150 - su, 2.4, rgb('#6a5068'), r, .02); for (let i = 0; i < 9; i++) colpo(x, a + (r() - .5) * 20, su + 8 + r() * (120 - su), 1.1 + r(), 9, 3, rgb(['#f7d272', '#b9741f', '#8fae54'][i % 3]), r); }
+      for (let i = 0; i < 46; i++) colpo(x, r() * L, 137 + r() * 10, -1.4 + (r() - .5) * .7, 9, 2.2, rgb(['#e2dc84', '#6f8f42', '#a9b458'][i % 3]), r);
+      for (let i = 0; i < 90; i++) colpo(x, r() * L, 152 + r() * 66, (r() - .5) * .12, 18 + r() * 16, 2.2, rgb(['#e4d3c4', '#a9c6d6', '#5f8cab', '#d9a860'][i % 4]), r);
+    } else if (nome === 'porta') { // i santi negli strombi, appena accennati
+      for (const q of [-1, 1]) for (let i = 0; i < 3; i++) { colpo(x, 187 + q * (46 + i * 7), 176 + i * 3, 1.57, 24, 4, rgb(['#fff0c4', '#d9a878', '#c9b0cc'][i]), r); macchia(x, 187 + q * (46 + i * 7), 161 + i * 3, 2.4, 3, '#fbe3ba'); }
     } else {
       pronti['covone-' + nome] = yield* covone(nome);
       if (nome !== 'trasferimento') metti(x, pronti['covone-' + nome], nome === 'uscita' ? 76 : 88, 164, .4); // quello lontano
-      const [ombra, erba] = { entrata: ['#6f6a9ecc', '#a9b04c'], uscita: ['#4a2c66cc', '#a94a4e'], trasferimento: ['#6f80a4cc', '#8fa890'] }[nome];
+      const [ombra, erba] = { entrata: ['#6f6a9ecc', '#a9b04c'], uscita: ['#4a2c66cc', '#a94a4e'], trasferimento: ['#7f8fc4cc', '#e8e4f0'] }[nome];
       ({ entrata: [[318, 188, 9, .4], [336, 197, 7.5, -.5], [300, 199, 7, 1], [112, 198, 8, -.3], [48, 193, 6.5, .6]], uscita: [[322, 187, 9, .4], [340, 197, 7, -.5], [118, 199, 8.5, -.3], [102, 198, 6.5, .7], [36, 190, 6, .2]], trasferimento: [[150, 178, 6.5, .4], [226, 176, 6.5, -.4], [186, 170, 5.5, .8]] })[nome]
         .forEach(([a, b, q, g], i) => posata(x, a, b, q, g, ombra, rgb(erba), i + 9));
     }
@@ -183,14 +240,25 @@ const quadro = (() => {
     pronti[nome] = x.canvas; miniatura(nome);
   }
   // Il quadretto sul tasto della scheda: un ritaglio del dipinto vero, con il soggetto in mezzo.
+  const RITAGLI = { estratti: [128, 52], abbonamenti: [2, 78], debiti: [84, 58], grafici: [60, 46] };
   function miniatura(nome) {
-    const m = document.querySelector(`#tipi [data-tipo="${nome}"] canvas`), x = m.getContext('2d'), covone = pronti['covone-' + nome];
-    m.width = 200; m.height = 106; x.scale(200 / 208, 106 / 110); x.translate(-108, -100); x.lineCap = 'round'; x.drawImage(pronti[nome], 0, 0, L, A);
+    const m = document.querySelector(RITAGLI[nome] ? `#museo [data-sala="${nome}"] canvas` : `#tipi [data-tipo="${nome}"] canvas`); if (!m) return;
+    const x = m.getContext('2d'), covone = pronti['covone-' + nome], [da, su] = RITAGLI[nome] || [108, 100];
+    m.width = 200; m.height = 106; x.scale(200 / 208, 106 / 110); x.translate(-da, -su); x.lineCap = 'round'; x.drawImage(pronti[nome], 0, 0, L, A);
     if (nome === 'entrata') { metti(x, covone, 212, 205, .66); moneta(x, 150, 124, 12, .9, .2); moneta(x, 270, 138, 12, .7, -.3); }
-    if (nome === 'uscita') { metti(x, covone, 188, 205, .66, .06); moneta(x, 256, 138, 11, .7, .3); moneta(x, 290, 120, 13, .9, -.2); }
+    if (nome === 'uscita') {
+      const sala = document.querySelector('#museo [data-sala="covoni"] canvas'), y = sala.getContext('2d'); sala.width = 200; sala.height = 106; y.scale(200 / 208, 106 / 110); y.translate(-40, -84); y.drawImage(pronti[nome], 0, 0, L, A); metti(y, covone, 160, 188, .62);
+      metti(x, covone, 188, 205, .66, .06); moneta(x, 256, 138, 11, .7, .3); moneta(x, 290, 120, 13, .9, -.2);
+    }
     if (nome === 'trasferimento') { metti(x, covone, 148, 196, .5); metti(x, covone, 276, 196, .5); carretto(x, 204, 202, 0, false, 0); for (const a of [196, 206]) moneta(x, a, 180, 7, .9, a); }
-    if (nome === 'debiti') [[158, 176, 24, 1, 0], [226, 196, 27, 1, 2], [280, 164, 22, 0, 4]].forEach(([a, b, q, o, k]) => { foglia(x, a, b + 3, q * 1.4, a); fiore(x, a, b, q, o, FIORI[k], 1, 3); });
-    x.setTransform(1, 0, 0, 1, 0, 0); strappa(x, 200, 106);
+    if (nome === 'debiti') [[128, 138, 22, 1, 0], [196, 150, 26, 1, 2], [258, 134, 20, 1, 4]].forEach(([a, b, q, o, k]) => { foglia(x, a, b + 3, q * 1.4, a); fiore(x, a, b, q, o, FIORI[k], 1, 3); });
+    if (nome === 'estratti') barca(x, 196, 148, 1.25, '#24384e');
+    if (nome === 'abbonamenti') gazza(x, 78, 124, 1.7, 0);
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    if (!RITAGLI[nome]) { // i tre covoni hanno il bordo netto, con un filo dipinto
+      const r = dado(impronta(nome)); for (let a = 0; a <= 200; a += 16) for (const b of [2.5, 103.5]) colpo(x, a, b, 0, 26, 5, rgb('#f3e3bd'), r, .01);
+      for (let b = 0; b <= 106; b += 14) for (const a of [2.5, 197.5]) colpo(x, a, b, Math.PI / 2, 22, 5, rgb('#f3e3bd'), r, .01);
+    }
   }
   // Dipinge a fettine di 9 millesimi, prima il quadro aperto e poi gli altri. Quello aperto si vede nascere sopra il vecchio.
   let lavori = {}, turno = 0;
@@ -259,7 +327,7 @@ const quadro = (() => {
   // Con la pagina scorsa si vede solo la striscia bassa del quadro: per un attimo il quadro scende fino a mostrare il fiore.
   let ritorno = 0; const radice = document.documentElement.style;
   function mira(y) {
-    const k = tela.clientWidth / L, coperto = 138 * k; // quanto quadro sta fuori: vedi --striscia
+    const k = tela.clientWidth / L, coperto = tela.closest('.alta').offsetHeight - 66 * k - 74; // quanto quadro sta fuori: vedi --striscia
     radice.setProperty('--giu', stringi(64 - (y - 34) * k + coperto, 0, coperto) + 'px');
     clearTimeout(ritorno); ritorno = setTimeout(() => radice.setProperty('--giu', '0px'), 2300);
   }
@@ -288,11 +356,11 @@ const quadro = (() => {
 
   // ---- le mosse: ognuna è una funzione del tempo (0..1), così annullare vuol dire andare all'indietro
   const BASE = [212, 204]; // piede del covone grande
-  const misuraDi = (s) => { if (s === null) return .8; const v = Math.max(0, s); return .5 + .55 * (v / (v + 220)) ** .7; }; // ripida fra 0 e 500 euro, poi quasi piatta
+  const misuraDi = (s) => { if (s === null) return .8; return .5 + .55 * s; }; // s va da 0 a 1 a gradini: lo script manda la misura, mai i soldi
   const suTetto = (u, k) => [BASE[0] + u * 58 * k, BASE[1] - (128 - 66 * Math.abs(u) ** .9) * k];
   const SEMI = (() => { const r = dado(12); return Array.from({ length: 40 }, () => [r(), r(), r(), r()]); })();
   const MOSSE = {
-    quieta: { dura: 700 },
+    quieta: { dura: 700 }, estratti: { dura: 3600 }, abbonamenti: { dura: 2600 }, porta: { dura: 1500 },
     entrata: { dura: 2300, spinta: .12, disegna(x, t, k) {
       const img = pronti['covone-entrata']; let botta = 0; for (let i = 0; i < 11; i++) { const p = (t - .36 - i * .045) / .1; if (p > 0 && p < 1) botta += Math.sin(p * 3.14) * .035; }
       metti(x, img, ...BASE, k * (1 + botta * .5), 0, 1 - botta);
@@ -325,7 +393,53 @@ const quadro = (() => {
       }
     } },
   };
-  // carretto e contadina, a macchie come le figure di Pissarro
+  // barca a remi con due figure, tre macchie scure come nel quadro; `carico` è la cassa di monete
+  function barca(x, a, b, k, col, carico = 0) {
+    const r = dado(17), t = rgb(col); x.save(); x.translate(a, b); x.scale(k, k); x.lineCap = 'round';
+    for (let i = 0; i < 5; i++) colpo(x, (r() - .5) * 26, 9 + i * 3, 0, 34 - i * 4, 2.2, t.map((v) => v + 26 + i * 10), r);
+    for (let i = 0; i < 4; i++) colpo(x, 0, i * 1.8, -.02, 50 - i * 6, 2.6, t, r, .05);
+    colpo(x, -8, -9, 1.5, 15, 5, t, r); macchia(x, -7, -19, 2.8, 3.2, col); colpo(x, 11, -6, 1.6, 10, 5, t, r); macchia(x, 11, -13, 2.6, 3, col); colpo(x, -19, -8, -.95, 30, 1.6, t, r);
+    if (carico) { x.globalAlpha *= carico; for (const [c, d] of [[-1, -4], [5, -4], [2, -8]]) moneta(x, c, d, 4, .9, c); }
+    x.restore();
+  }
+  function gazza(x, a, b, k, volo) { // la gazza sul piolo; volo: 0 posata, 1 in cima al salto
+    x.save(); x.translate(a, b - Math.sin(volo * 3.14) * 20); x.scale(k, k); x.lineCap = 'round'; const r = dado(9), nero = rgb('#1f2238');
+    colpo(x, 9, 0, .62, 19, 3, nero, r); macchia(x, 0, -6, 6, 4.6, '#1f2238', .5); macchia(x, -1, -3.4, 4.2, 2.8, '#fffaf2', .5); macchia(x, -5, -10.5, 3.2, 3, '#1f2238'); forma(x, '#1f2238', 'M-7-11l-5 1.500 5 .9z');
+    if (volo > 0 && volo < 1) for (const q of [-1, 1]) colpo(x, 1 + q * 6, -9 - Math.sin(volo * 25) * 5, q * .5 - Math.sin(volo * 25) * .5, 15, 4, nero, r); else { x.strokeStyle = '#1f2238'; x.lineWidth = 1; x.beginPath(); x.moveTo(-1, -2); x.lineTo(-1, 2); x.moveTo(1.5, -2); x.lineTo(1.5, 2); x.stroke(); }
+    x.restore();
+  }
+  // Nelle sale nuove si muove solo questo; t va da 0 a 1 durante la mossa e resta 0 a riposo.
+  const FIGURE = {
+    estratti(x, t, vivo) {
+      barca(x, 138, 172, 1.15, '#24384e');
+      if (!vivo && !arrivate) return; const v = vivo ? dolce(t / .8) : 1, a = misto(410, 236, v);
+      barca(x, a, 182 + Math.sin(v * 16) * (1 - v) * 2.4, 1.1, '#2b4058', 1);
+    },
+    abbonamenti(x, t, vivo, indietro) {
+      gazza(x, 78, 124, 1.5, vivo ? stringi((t - .05) / .4) : 0); if (!vivo) return;
+      const r = dado(21), velo = Math.sin(t * 3.14);
+      if (indietro) { x.globalAlpha = velo * .34; x.fillStyle = sfuma(x, L, 0, 60, 200, [0, '#ffd98a'], [1, '#ffd98a00']); x.fillRect(0, 0, L, A); x.globalAlpha = 1; return; } // si scongela: torna il sole
+      for (let i = 0; i < 90; i++) { const a = r() * L, b = r() * 260, q = 1.2 + r() * 2.4, vel = .7 + r() * .6; x.globalAlpha = velo * .95; macchia(x, a + Math.sin(t * 7 + i) * 9 - t * 26, (b + t * 300 * vel) % 262 - 8, q, q * .9, i % 4 ? '#fffdf8' : '#c9d6f2'); } x.globalAlpha = 1;
+    },
+    grafici() {}, // i pioppi stanno fermi
+    porta(x, t, vivo) {
+      const v = vivo ? dolce(t / .75) : 0; x.save(); x.beginPath(); x.clip(ARCO);
+      x.fillStyle = sfuma(x, 0, 120, 0, 226, [0, '#fff3c4'], [.6, '#ffd77e'], [1, '#f2a65a']); x.fillRect(140, 100, 94, 130); // dietro c'è luce
+      for (const q of [-1, 1]) { x.save(); x.translate(187 + q * 42, 0); x.scale(misto(1, .16, v), 1); x.translate(q * -42, 0); x.drawImage(anta(q), q < 0 ? -1 : -42, 108, 43, 120); x.restore(); }
+      x.restore(); if (v) return; // il chiavistello, solo a porta chiusa
+      x.lineCap = 'round'; x.strokeStyle = '#4b3714'; x.lineWidth = 3.4; x.beginPath(); x.arc(187, 174, 6, 3.14, 6.283); x.stroke(); x.strokeStyle = '#f3b92e'; x.lineWidth = 1.8; x.beginPath(); x.arc(187, 174, 6, 3.14, 6.283); x.stroke();
+      macchia(x, 187.6, 182, 10, 8.6, '#4b3714'); macchia(x, 187, 181, 9, 7.8, '#d8981f'); macchia(x, 185, 179, 5, 4, '#f8cf5a'); macchia(x, 187, 180, 1.9, 2.2, '#3a2a12'); forma(x, '#3a2a12', 'M186 181h2l1 5h-4z');
+    },
+  };
+  let arrivate = 0; const ARCO = new Path2D('M147 226V172Q151 132 187 114Q223 132 227 172V226Z'), ante = {};
+  function anta(q) { // assi di legno a pennellate; si dipinge una volta sola
+    if (ante[q]) return ante[q]; const x = foglio(43, 120, 3), r = dado(50 + q); x.fillStyle = '#5a3440'; x.fillRect(0, 0, 43, 120);
+    for (let i = 0; i < 90; i++) colpo(x, 3 + (i % 6) * 7.4, r() * 120, 1.57 + (r() - .5) * .08, 26, 5, rgb(['#7a4a44', '#5f3a48', '#96604c', '#4c2f48'][r() * 4 | 0]), r);
+    for (let i = 1; i < 6; i++) { x.strokeStyle = '#33203499'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(i * 7.2, 0); x.lineTo(i * 7.2, 120); x.stroke(); }
+    for (const b of [52, 98]) { colpo(x, 21, b, 0, 40, 3.4, rgb('#2d2036'), r); for (let i = 0; i < 4; i++) macchia(x, 6 + i * 10, b, 1.3, 1.3, '#d9a94a'); }
+    x.fillStyle = '#2a1a30'; x.fillRect(q < 0 ? 42 : 0, 0, 1, 120); return ante[q] = x.canvas;
+  }
+  // carretto e figura sulla strada innevata, a macchie
   function carretto(x, a, b, strada, cammina, t) {
     x.save(); x.translate(a, b); x.lineCap = 'round'; const r = dado(8), riga = (col, w, ...p) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); };
     macchia(x, 8, 6, 34, 4, '#6f80a499'); riga('#6b4a3e', 2.6, 12, -11, 30, -14);
@@ -338,12 +452,30 @@ const quadro = (() => {
   }
 
   // ---- il giro dei fotogrammi: gira solo se qualcosa si muove
+  // La nebbia sul porto e sui pioppi finché la parola d'ordine non la alza.
+  let nebbiosa = 1, sale = null, banco = null; const NEBBIOSI = ['estratti', 'grafici'];
+  function bancoDiNebbia() {
+    if (banco) return banco; const x = foglio(L, A, 1.5), r = dado(61); x.fillStyle = '#c9cbd6'; x.fillRect(0, 0, L, A);
+    for (let i = 0; i < 620; i++) colpo(x, r() * L, r() * 240, (r() - .5) * .3, 34 + r() * 30, 9, rgb(['#d8d6de', '#b9c0d0', '#e6dcd8', '#c6c2d0', '#dfe3ea'][r() * 5 | 0]), r, .06);
+    x.globalCompositeOperation = 'destination-out'; x.fillStyle = sfuma(x, 0, 150, 0, 214, [0, '#0000'], [1, '#000']); x.fillRect(0, 150, L, A); return banco = x.canvas;
+  }
+  function velo(x, ora) {
+    if (!NEBBIOSI.includes(nome)) return false;
+    if (sale) { const p = stringi((ora - sale.t0) / 1700); nebbiosa = misto(sale.da, sale.a, dolce(p)); if (p >= 1) sale = null; }
+    if (nebbiosa > .01) { x.globalAlpha = nebbiosa * .93; const via = (1 - nebbiosa) * 70; x.drawImage(bancoDiNebbia(), -via, -via * .5, L + via * 2, A); x.globalAlpha = 1; } // si dirada allargandosi
+    return !!sale;
+  }
+  function nebbia(c_e) {
+    const a = c_e ? 1 : 0; if ((sale ? sale.a : nebbiosa) === a) return;
+    if (calma.matches || !NEBBIOSI.includes(nome)) { nebbiosa = a; sale = null; } else sale = { da: nebbiosa, a, t0: performance.now() }; avvia();
+  }
   let nome = 'uscita', valore = null, misura = .8, corre = null, passa = null, richiesto = 0, trasferiti = 0, vista = .8; // vista: la misura del covone nell'ultimo fotogramma
   function componi(x, ora) {
     x.drawImage(pronti[nome], 0, 0, L, A);
     if (nome === 'debiti') return disegnaStagno(x, ora);
     let t = 0, k = misura, vivo = false;
     if (corre) { const p = stringi((ora - corre.t0) / MOSSE[corre.tipo].dura); t = corre.indietro ? 1 - p : p; k = misto(corre.da, corre.a, dolce(corre.indietro || corre.tipo === 'quieta' ? p : (p - .3) / .6)); vivo = p < 1; if (!vivo) { corre = null; misura = k; } }
+    if (FIGURE[nome]) { FIGURE[nome](x, t, vivo, vivo && corre.indietro); return velo(x, ora) || vivo; }
     const mia = vivo && MOSSE[corre.tipo]; vista = k;
     // anche 5 euro si devono vedere: a metà mossa il covone esagera, poi si assesta sulla misura vera
     if (mia && mia.spinta) k *= 1 + mia.spinta * dolce((t - .3) / .35) * (1 - dolce((t - .76) / .24));
@@ -376,7 +508,7 @@ const quadro = (() => {
   function saldo(n) {
     valore = n; const a = misuraDi(n);
     if (corre) corre.a = a;
-    else if (Math.abs(a - vista) > .002 && MOSSE[nome] && nome !== 'trasferimento' && !passa && pronti[nome] && !calma.matches) corre = { tipo: 'quieta', t0: performance.now(), da: vista, a };
+    else if (Math.abs(a - vista) > .002 && LUCI[nome] && nome !== 'trasferimento' && !passa && pronti[nome] && !calma.matches) corre = { tipo: 'quieta', t0: performance.now(), da: vista, a };
     else { if (a === misura) return; misura = a; }
     avvia();
   }
@@ -385,6 +517,7 @@ const quadro = (() => {
     if (tipo !== nome || tipo === 'debiti' || !pronti[nome]) return;
     const salta = tipo === 'trasferimento' && trasferiti !== (indietro ? 1 : 0); // il carretto è dall'altra parte: prima si ridipinge la partenza
     if (tipo === 'trasferimento') trasferiti = indietro ? 0 : 1;
+    if (tipo === 'estratti') arrivate = 1;
     if (calma.matches) return avvia();
     passa = salta ? { t0: performance.now(), fatti: 0, colpi: pennellate() } : null; corre = { tipo, t0: performance.now() + (salta ? 620 : 0), indietro, da: vista, a: misuraDi(valore) }; avvia();
   }
@@ -406,6 +539,10 @@ const quadro = (() => {
     entrata: ['#3f6a3c', '#5b6b2c', '#2f5f4c', '#6f6426', '#355a45', '#4b6e38', '#4c4a6e'],
     trasferimento: ['#3f5f80', '#4a6a7a', '#54608c', '#3c6470', '#66608a', '#456a80', '#6e5a72'],
     debiti: ['#2f4f86', '#3a5a92', '#4a4a92', '#2f6470', '#5a4a8e', '#35688a', '#2c5a58'],
+    estratti: ['#355468', '#45647a', '#56607e', '#6a5a62', '#2f5568', '#7a5a50', '#446078'],
+    abbonamenti: ['#4d5d84', '#5a6a90', '#64628e', '#4a6a84', '#6a628a', '#55708f', '#716a84'],
+    grafici: ['#5a6a3a', '#6f6a2c', '#3f6072', '#7a6030', '#4a6a5c', '#3d5a74', '#66603e'],
+    porta: ['#5a5074', '#6b5668', '#4f5a80', '#75604e', '#5f567c', '#6e5a56', '#4a5478'],
   };
   const TONI = Object.fromEntries(Object.entries(CAMPI).map(([k, l]) => [k, l.map((v) => ombra(rgb(v)))]));
   const CW2 = 480, CA2 = 400; // CA2: dove il pezzo ricomincia
@@ -421,7 +558,7 @@ const quadro = (() => {
     }
     // quel che cresce lì, in penombra: foglie e boccioli nello stagno, stoppie e papaveri nei prati
     const cosa = (k, tetto) => ombra(rgb(k), tetto);
-    for (let i = 0; i < (nome === 'debiti' ? 17 : 46); i++) {
+    for (let i = 0; i < (nome === 'debiti' ? 17 : nome === 'estratti' || nome === 'porta' ? 0 : 46); i++) {
       const a = r() * CW2, b = 30 + r() * (CA2 - 60);
       if (nome === 'debiti') {
         const q = 11 + r() * 13, giro = r() * 6.3; x.save(); x.translate(a, b); x.scale(1, .42);
@@ -430,7 +567,7 @@ const quadro = (() => {
         for (let j = 0; j < 14; j++) { const g = giro + .4 + j * .4; colpo(x, Math.cos(g) * q * .6, Math.sin(g) * q * .6, g, q * .8, q * .22, cosa(['#3f7f58', '#2f6b4c', '#4a7a48'][j % 3], .075), r, .08); }
         x.restore();
       } else {
-        for (let j = 0; j < 4; j++) colpo(x, a + j * 3 - 5, b, -1.57 + (j - 1.5) * .28, 13 + r() * 6, 2.2, cosa({ uscita: '#c07a3a', entrata: '#a99a3c', trasferimento: '#8a93b4' }[nome], .08), r, .08);
+        for (let j = 0; j < 4; j++) colpo(x, a + j * 3 - 5, b, -1.57 + (j - 1.5) * .28, 13 + r() * 6, 2.2, cosa({ uscita: '#c07a3a', entrata: '#a99a3c', trasferimento: '#8a93b4', abbonamenti: '#a9b4d4', grafici: '#b98a3c' }[nome], .08), r, .08);
         if (nome === 'entrata' && i % 4 === 0) { macchia(x, a + 9, b - 8, 4.6, 3.8, '#7a2026'); macchia(x, a + 8.4, b - 8.6, 3.4, 2.7, '#a83430'); }
       }
       if (i % 4 === 0) yield;
@@ -458,6 +595,59 @@ const quadro = (() => {
   }
   // Il fondo delle linguette: lo stesso colore mosso dal pennello in verticale, poco, perché la scritta si legga.
   function linguetta(col, seme) { const x = foglio(28, 200, 2), r = dado(seme), k = rgb(col); x.fillStyle = col; x.fillRect(0, 0, 28, 200); for (let i = 0; i < 90; i++) colpo(x, r() * 28, r() * 200, 1.57 + (r() - .5) * .5, 26, 6, k.map((v) => v - 10 + (r() - .5) * 26), r, (r() - .5) * .2); return x.canvas.toDataURL(); }
+  // Il piolo del cancello della gazza, con la neve sopra: divide un abbonamento dall'altro.
+  function piolo() {
+    const x = foglio(340, 16, 2), r = dado(27); for (let i = 0; i < 22; i++) colpo(x, 8 + i * 15.6, 12 + r(), (r() - .5) * .04, 24, 4, rgb(['#6a5360', '#7c6470', '#574453'][i % 3]), r);
+    for (let i = 0; i < 46; i++) { const a = 9 + i * 7.1 + r() * 4; colpo(x, a, 7.4 - Math.sin(a * .06) * 1.6, (r() - .5) * .1, 18, 4.4, rgb(['#fffdf6', '#e3eaf8', '#c9d6f2'][i % 3]), r); }
+    return x.canvas.toDataURL();
+  }
+  // Il tasto «Congela»: una palla di neve col fiocco, o il sole che la scioglie.
+  function palla(sole) {
+    const x = foglio(56, 48, 3), r = dado(sole ? 5 : 33), toni = sole ? ['#ffb347', '#ffd36b', '#ff8f4a', '#ffe49a'] : ['#f4f7ff', '#dfe7f8', '#ffffff', '#c6d4f0'];
+    for (let i = 0; i < 70; i++) { const g = r() * 6.3, d = Math.sqrt(r()) * 17; colpo(x, 28 + Math.cos(g) * d, 24 + Math.sin(g) * d, g + 1.57, 12, 4, rgb(toni[i % 4]), r, .14); }
+    if (sole) for (let i = 0; i < 10; i++) { const g = i * .628; colpo(x, 28 + Math.cos(g) * 22, 24 + Math.sin(g) * 20, g, 6, 2.6, rgb('#ffcf6a'), r); }
+    else for (let i = 0; i < 6; i++) { const g = i * 1.047 + .52, u = (d, e = 0) => [28 + Math.cos(g + e) * d, 24 + Math.sin(g + e) * d]; colpo(x, ...u(6.5), g, 13, 2.4, rgb('#3c5fa8'), r); for (const e of [-1, 1]) colpo(x, ...u(11, e * .24), g + e * .8, 5.5, 2, rgb('#3c5fa8'), r); }
+    return x.canvas.toDataURL();
+  }
+  // Un'onda del porto per ogni movimento. Chi esce è acqua in ombra, chi entra è acqua al sole; la cresta dice il perché.
+  function onda(col, cresta) {
+    const x = foglio(340, 72, 2), k = rgb(col), sole = luce(k) > .4, r = dado(impronta(col + cresta)); x.fillStyle = col; x.beginPath(); x.roundRect(6, 6, 328, 60, 12); x.fill();
+    for (let i = 0; i < 90; i++) colpo(x, 18 + r() * 304, 7 + r() * 58, (r() - .5) * .1, 30 + r() * 26, 4.4, k.map((v) => v * (sole ? .94 + r() * .1 : .82 + r() * .26)), r, (r() - .5) * .12);
+    for (let i = 0; i < 26; i++) colpo(x, 14 + i * 12.6, 7 + Math.sin(i * .9) * 1.6, Math.cos(i * .9) * .12, 15, 4, rgb(cresta), r, .1);
+    return x.canvas.toDataURL();
+  }
+  // Il pennello che ritocca un conto.
+  function pennello() {
+    const x = foglio(40, 40, 3), r = dado(12), g = -.8, u = (d) => [20 + Math.cos(g) * d, 20 + Math.sin(g) * d];
+    colpo(x, ...u(8), g, 20, 3.4, rgb('#8a4a2a'), r); colpo(x, ...u(-3), g, 6, 5, rgb('#d8d3c8'), r); colpo(x, ...u(-10), g, 11, 6.4, rgb('#2f5f9e'), r, .12); colpo(x, 12, 34, 0, 18, 3, rgb('#4f86c4'), r, .1);
+    return x.canvas.toDataURL();
+  }
+  // Il lucchetto sul tasto che apre la porta o alza la nebbia.
+  function lucchetto() {
+    const x = foglio(40, 44, 3), r = dado(23), ferro = ['#3b4a78', '#4d5f96', '#2f3a62', '#6478ad'];
+    for (let i = 0; i <= 16; i++) { const a = Math.PI * (1 + i / 16); colpo(x, 20 + Math.cos(a) * 9, 15 + Math.sin(a) * 9, a + Math.PI / 2, 6, 4.4, rgb(ferro[i % 3]), r, .08); }
+    for (const lato of [11, 29]) colpo(x, lato, 18, Math.PI / 2, 9, 4.4, rgb(ferro[2]), r);
+    x.save(); x.beginPath(); x.roundRect(5, 20, 30, 21, 4); x.clip(); x.fillStyle = ferro[0]; x.fillRect(0, 0, 40, 44);
+    for (let i = 0; i < 46; i++) colpo(x, 5 + r() * 30, 20 + r() * 21, (r() - .5) * .3, 11, 3, rgb(ferro[r() * 4 | 0]), r, .1); x.restore();
+    x.fillStyle = '#f3c14b'; x.beginPath(); x.arc(20, 28.5, 3.2, 0, 7); x.fill(); colpo(x, 20, 33, Math.PI / 2, 8, 3, rgb('#f3c14b'), r);
+    return x.canvas.toDataURL();
+  }
+  // Il contorno giallo attorno alla parola d'ordine: pennellate lungo i quattro lati, da stirare con border-image.
+  function contorno() {
+    const x = foglio(150, 150, 2), r = dado(37), ori = ['#dcb25a', '#e8c470', '#c99a40', '#f0d084'];
+    for (let giro = 0; giro < 3; giro++) for (let i = 0; i < 12; i++) for (let l = 0; l < 4; l++) {
+      const a = 8 + i * 12.2, b = 5 + giro * 2.4 + (r() - .5) * 1.6, lato = [[a, b, 0], [150 - b, a, Math.PI / 2], [150 - a, 150 - b, 0], [b, 150 - a, Math.PI / 2]][l];
+      colpo(x, ...lato, 22, 3.6, rgb(ori[r() * 4 | 0]), r, .03);
+    }
+    return x.canvas.toDataURL();
+  }
+  // La spunta dei grafici: una foglia di pioppo, spenta o dorata.
+  function pioppo(accesa) {
+    const x = foglio(52, 48, 3), r = dado(accesa ? 7 : 19), toni = accesa ? ['#f3c14b', '#e0a02e', '#ffdc7a', '#c98a2c'] : ['#8d9486', '#a3a89a', '#7b8377', '#959b92'];
+    x.save(); x.beginPath(); x.moveTo(26, 2); x.bezierCurveTo(34, 12, 50, 18, 45, 30); x.bezierCurveTo(41, 39, 31, 38, 26, 37); x.bezierCurveTo(21, 38, 11, 39, 7, 30); x.bezierCurveTo(2, 18, 18, 12, 26, 2); x.clip(); x.fillStyle = toni[1]; x.fillRect(0, 0, 52, 48);
+    for (let i = 0; i < 70; i++) { const a = r() * 52, b = r() * 40; colpo(x, a, b, a < 26 ? .7 : -.7, 11, 3.4, rgb(toni[i % 4]), r, .08); } x.restore();
+    colpo(x, 26, 41, 1.5, 11, 2.2, rgb(accesa ? '#8a5a14' : '#6a7166'), r); return x.canvas.toDataURL();
+  }
   // La cornice, un quadrato da tagliare in nove: listelli d'oro spento, più chiari dove batte la luce.
   function cornice() {
     const x = foglio(120, 120, 2), r = dado(6), oro = ['#4b3714', '#8d6b2c', '#cfae62', '#a8853d', '#6a4d1c', '#94732f', '#d9bd78', '#3c2b10'];
@@ -478,13 +668,33 @@ const quadro = (() => {
   }
   const emoji = (c, x) => { x.font = '44px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#c4502f'; x.fillText(c.split(' ')[0], QW / 2, QH * .54); };
   function quadretto(c) {
+    if (c[0] === '@') return quadretti.get(c) || microquadro(c);
     if (!quadretti.has(c)) {
       const t = document.createElement('canvas'); t.width = QW * 2; t.height = QH * 2; t.setAttribute('aria-hidden', 'true'); quadretti.set(c, t);
       const x = t.getContext('2d'); x.scale(2, 2); bozzaDi(c, x); strappa(x, QW, QH); if (!turno) turno = setTimeout(lavora, 30); // subito il bozzetto, poi la pittura
     }
     return quadretti.get(c);
   }
+  // I quadretti incorniciati: ogni conto ha il suo Monet. Il nome comincia con @.
+  const MH = 88, MONET = {
+    '@covoni'(x) { x.fillStyle = sfuma(x, 0, 0, 0, 44, [0, '#5c66ae'], [.6, '#f2895f'], [1, '#ffd278']); x.fillRect(0, 0, QW, 46); x.fillStyle = sfuma(x, 0, 44, 0, MH, [0, '#f6a257'], [1, '#7c3f64']); x.fillRect(0, 44, QW, 50); macchia(x, 24, 36, 7, 7, '#fff0b0'); forma(x, '#c9693f', 'M52 78Q48 58 54 50H98Q104 58 100 78Z'); forma(x, '#ffd070', 'M76 14Q62 32 44 52Q76 62 108 52Q90 32 76 14Z'); forma(x, '#d9744a', 'M76 14Q90 32 108 52Q98 56 84 57Q86 36 76 14Z'); forma(x, '#4a2c66', 'M56 78h44l22 8H64z'); },
+    '@regata'(x) { x.fillStyle = sfuma(x, 0, 0, 0, 44, [0, '#5f9ad0'], [1, '#cfe2ec']); x.fillRect(0, 0, QW, 46); x.fillStyle = '#4f86b4'; x.fillRect(0, 42, QW, 50); forma(x, '#c4563c', 'M92 42v-9l9-7 9 7v9z'); forma(x, '#5f8f5a', 'M74 43q8-12 18 0zM110 43q9-14 22-2v2z'); for (const [a, h, w] of [[30, 34, 15], [58, 28, 12], [78, 20, 8]]) { forma(x, '#fff6e2', `M${a} ${46 - h}L${a + w} 45H${a}Z`); forma(x, '#f3d9b0', `M${a - 2} ${50 - h}L${a - w * .7} 45H${a - 2}Z`); forma(x, '#6a4034', `M${a - w} 46h${w * 2}l-3 5h${-w * 2 + 6}z`); forma(x, '#f7ead0', `M${a - 3} 54h${w * .7}l-4 ${h * .7}h-4z`); } },
+    '@papaveri'(x) { x.fillStyle = sfuma(x, 0, 0, 0, 38, [0, '#7fb0dc'], [1, '#e6ecec']); x.fillRect(0, 0, QW, 40); macchia(x, 40, 14, 26, 7, '#fbf6ee'); macchia(x, 100, 20, 24, 6, '#f4eee8'); forma(x, '#4f7f56', 'M0 40Q20 26 44 36Q70 24 96 34Q116 26 132 34V46H0Z'); x.fillStyle = sfuma(x, 0, 40, 0, MH, [0, '#c6c97a'], [1, '#7f9a4c']); x.fillRect(0, 40, QW, 50); const r = dado(3); for (let i = 0; i < 46; i++) { const b = 46 + r() * 40, a = r() * (150 - b * .7); macchia(x, a, b, 1.2 + b * .035, 1 + b * .026, i % 3 ? '#e0402c' : '#f4704a'); } macchia(x, 100, 52, 9, 6, '#6a8fc0'); forma(x, '#3f4f7a', 'M95 78l3-20h6l4 20z'); macchia(x, 101, 56, 3.4, 3.4, '#f2dcc0'); },
+    '@pioppi'(x) { x.fillStyle = sfuma(x, 0, 0, 0, 60, [0, '#8fc0e4'], [1, '#fbe3cc']); x.fillRect(0, 0, QW, 64); forma(x, '#7fa06a', 'M0 58Q66 50 132 58V68H0Z'); x.fillStyle = '#7fa9bc'; x.fillRect(0, 64, QW, 30); for (const [a, k] of [[14, '#5f8f4e'], [38, '#d99a4a'], [62, '#6f9a52'], [86, '#e0ac58'], [112, '#5a8a56']]) { forma(x, '#6a4f5a', `M${a - 1} 66V20h3v46z`); macchia(x, a, 20, 9, 18, k); forma(x, '#8a7f78', `M${a - 1} 66h3v22h-3z`); } },
+    '@ponte'(x) { x.fillStyle = '#4f8f5e'; x.fillRect(0, 0, QW, 46); for (const [a, k] of [[16, '#2f6a50'], [48, '#7fae5c'], [84, '#3f7f58'], [118, '#8fbd62']]) macchia(x, a, 18, 20, 22, k); x.fillStyle = sfuma(x, 0, 42, 0, MH, [0, '#5f9a8c'], [1, '#3f6a9c']); x.fillRect(0, 44, QW, 50); x.lineCap = 'round'; for (const [b, w, k] of [[50, 6, '#2a5f60'], [44, 4, '#a7d6b0'], [30, 2.6, '#c3e4c0']]) { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); x.moveTo(-6, b); x.quadraticCurveTo(66, b - 28, 138, b); x.stroke(); } for (let i = 0; i < 9; i++) { x.lineWidth = 2; x.strokeStyle = '#8cc7a4'; const a = 4 + i * 15.5, d = 14 * (1 - ((a - 66) / 72) ** 2); x.beginPath(); x.moveTo(a, 44 - d); x.lineTo(a, 30 - d); x.stroke(); } for (const [a, b, k] of [[22, 66, '#ee8fb4'], [58, 74, '#fbf1e2'], [92, 64, '#f8d468'], [114, 78, '#ee8fb4']]) { macchia(x, a, b + 2, 12, 4, '#6fae72'); macchia(x, a, b, 5, 3.4, k); } },
+    '@parasole'(x) { x.fillStyle = sfuma(x, 0, 0, 0, MH, [0, '#4f8fd4'], [1, '#bfe0f0']); x.fillRect(0, 0, QW, MH); for (const [a, b, w] of [[26, 24, 24], [104, 40, 24], [44, 54, 26], [112, 14, 18]]) macchia(x, a, b, w, 7, '#fdf8f0'); forma(x, '#7fa24a', 'M0 88V76Q40 66 74 68T132 78V88Z'); forma(x, '#f6f0ea', 'M64 72Q62 52 70 40h7Q84 54 88 72Z'); forma(x, '#a9b8dc', 'M76 72Q78 52 76 40Q84 54 88 72Z'); macchia(x, 73, 36, 4, 4.4, '#e9c4a4'); macchia(x, 73, 32.500, 5.6, 2.6, '#c98a4a'); x.strokeStyle = '#5f4a3e'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(79, 50); x.lineTo(84, 20); x.stroke(); forma(x, '#5f9a5a', 'M62 26Q82 4 106 24Q84 20 62 26Z'); forma(x, '#a9cf7c', 'M62 26Q74 10 86 13Q78 18 76 23Z'); },
+    '@ninfee'(x) { x.fillStyle = sfuma(x, 0, 0, QW, MH, [0, '#4f7fb4'], [.5, '#7f8fc8'], [1, '#3f7a80']); x.fillRect(0, 0, QW, MH); for (const [a, b, q, k] of [[26, 26, 15, '#f4a9c4'], [84, 20, 13, '#fbf1e2'], [54, 52, 18, '#fbf1e2'], [106, 58, 18, '#f4a9c4'], [22, 72, 16, '#f8d468']]) { macchia(x, a, b + 3, q, q * .36, '#5f9f64'); macchia(x, a, b, q * .4, q * .3, k); } },
+  };
+  function microquadro(c) {
+    const t = document.createElement('canvas'); t.width = QW * 2; t.height = MH * 2; t.setAttribute('aria-hidden', 'true'); const x = t.getContext('2d'); x.scale(2, 2); quadretti.set(c, t);
+    MONET[c](x); if (!turno) turno = setTimeout(lavora, 30); return t;
+  }
   function* soggetto(c) {
+    if (c[0] === '@') {
+      const s = foglio(QW, MH), x = foglio(QW, MH, 2); MONET[c](s);
+      yield* dipingi(x, s, QW, MH, [[13, 4.6, 5, 26], [7, 2.6, 3.4, 28], [4, 1.7, 2.6, 26]], (a, b) => onde(a * 2, b * 2) + (b < 44 ? -.2 : .05), () => null, impronta(c));
+      x.globalAlpha = .28; MONET[c](x); quadretti.get(c).getContext('2d').drawImage(x.canvas, 0, 0, QW, MH); pronti[c] = true; return;
+    }
     const s = foglio(QW, QH), x = foglio(QW, QH, 2); bozzaDi(c, s);
     yield* dipingi(x, s, QW, QH, [[17, 6, 6, 30], [9, 3.2, 4, 26], [5, 2, 3, 20]], (a, b) => onde(a * 2, b * 2) + (b > QH * .66 ? 0 : .5), () => null, impronta(c));
     x.globalAlpha = .6; emoji(c, x); // un velo del disegno, perché il soggetto si riconosca
@@ -500,5 +710,5 @@ const quadro = (() => {
   }
   let attesa = 0; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(adatta, 150); });
   function apri(tipo) { nome = tipo; adatta(); }
-  return { apri, scena, saldo, mossa, stagno, tratto, setole, erba, cornice, linguetta, quadretto, coloreDi, stato: () => ({ nome, misura, gira: !!richiesto, dipinti: Object.keys(FONDI).filter((k) => pronti[k]).length, ninfee: [...ninfee].map(([k, n]) => [k, n.aperta, n.vita]) }) };
+  return { apri, scena, nebbia, saldo, mossa, stagno, tratto, setole, erba, onda, pennello, lucchetto, contorno, pioppo, piolo, palla, cornice, linguetta, quadretto, dipinto: (c) => !!pronti[c], coloreDi, stato: () => ({ nome, misura, gira: !!richiesto, dipinti: Object.keys(FONDI).filter((k) => pronti[k]).length, ninfee: [...ninfee].map(([k, n]) => [k, n.aperta, n.vita]) }) };
 })();

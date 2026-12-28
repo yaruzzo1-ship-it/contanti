@@ -49,9 +49,9 @@ dialog :focus-visible { outline-color: var(--scritta, var(--testo)); }
 #tipi canvas { display: block; width: 100%; height: 42px; margin-bottom: 2px; object-fit: fill; }
 
 /* sulla parete si scrive in avorio, senza riquadri */
-#movimento, #debiti, #storia, .basso, .pannello { color: var(--muro); --tenue: var(--muro-tenue); --bordo: var(--filo); }
+#movimento, #debiti, #storia, .basso, #sala-grafici { color: var(--muro); --tenue: var(--muro-tenue); --bordo: var(--filo); }
 .blocco { margin: 15px 0 0; padding: 0; border: 0; background: none; }
-.blocco h3, #storia h2, .pannello h2 { margin: 0 0 6px; font: 400 27px/1 Firma, cursive; text-transform: none; letter-spacing: 0; color: var(--muro); }
+.blocco h3, #storia h2, #sala-grafici h2 { margin: 0 0 6px; font: 400 27px/1 Firma, cursive; text-transform: none; letter-spacing: 0; color: var(--muro); }
 .blocco h3::before { width: 24px; height: 24px; margin-right: 9px; border: 1.5px solid var(--muro); border-radius: 50%; background: none; font: 700 14px/21px Karla, sans-serif; vertical-align: 3px; color: var(--muro); }
 #errore { margin: 12px 0 0; padding: 12px 16px; background: var(--chiara) center / 100% 100% no-repeat; }
 
@@ -71,8 +71,8 @@ button { border-radius: 3px; }
 :is(#categorie, #stanze) span { margin: 3px auto 0; padding: 0 2px; }
 @media (max-width: 350px) { #categorie button { font-size: 12px; padding-inline: 0; } #categorie { gap: 6px 3px; } #categorie span { padding: 0; } #tipi button { font-size: 13px; } }
 /* ciò che scegli prende una pennellata chiara; il resto una d'ombra */
-#persone button, #ordine button, #nature button, #indietro, #annulla, #mov-altri, .pannello .ic, #elenco-debiti .ic { border: 0; border-radius: 0; background: var(--tratto-ombra) center / 100% 100% no-repeat; color: var(--muro); font-size: 15px; }
-.pannello .ic, #elenco-debiti .ic { background: none; }
+#persone button, #ordine button, #nature button, #indietro, #annulla, #mov-altri, #elenco-debiti .ic { border: 0; border-radius: 0; background: var(--tratto-ombra) center / 100% 100% no-repeat; color: var(--muro); font-size: 15px; }
+#elenco-debiti .ic { background: none; }
 #ordine button, #nature button { font-size: 14px; padding: 8px 2px; }
 #persone button { min-height: 44px; padding-inline: 14px; }
 :is(#tipi, #categorie, #stanze, #persone, #ordine, #nature) button { position: relative; isolation: isolate; }
@@ -112,16 +112,10 @@ li button { background: var(--foglio); } li button.voce { background: none; min-
 #elenco-debiti .cosa small { font-size: 13px; }
 #elenco-debiti li.testa .ic { min-width: 44px; min-height: 44px; border: 0; margin-right: -8px; }
 
-/* linguette: la cornice si allarga in due tavolette dipinte; ognuna apre un altro quadro */
-.maniglia { right: calc((100vw - var(--largo)) / 2); width: 28px; height: min(24vh, 176px) !important; padding: 0; border: 4px solid #a8853d; border-image: var(--cornice) 24; border-right-width: 0; border-radius: 0; background: var(--lingua) center / cover, var(--c); color: #fff; font-size: 14px; box-shadow: -2px 3px 8px rgb(20 10 30 / .45); }
-#m-graf { top: calc(var(--alto) + 14px); --lingua: var(--lingua-graf); } #m-mov { top: calc(var(--alto) + 24px + min(24vh, 176px)); --lingua: var(--lingua-mov); }
-.pannello { border: var(--bordo-q) solid #a8853d; border-image: var(--cornice) 24; border-radius: 0; background: var(--notte), var(--campo) center top, var(--sala); box-shadow: -6px 0 26px rgb(20 10 30 / .5); }
-#p-graf { --sala: #3b5a38; --campo: var(--campo-entrata); } #p-mov { --sala: #3f5a78; --campo: var(--campo-trasferimento); }
-.pannello h2 { font-size: 34px; margin: 0; } .pannello .ic { min-width: 44px; min-height: 44px; }
-#p-graf { padding-inline: 4px; }
-.pannello figure { margin: 0 0 24px; }
-.pannello figcaption { width: fit-content; max-width: 92%; margin: 9px auto 0; padding: 6px 18px 7px; background: var(--tratto-carta) center / 100% 100% no-repeat; color: var(--inchiostro); font-size: 14px; text-align: center; }
-.pannello img { margin: 0; border: 0; border-radius: 0; box-shadow: 0 5px 14px rgb(20 10 30 / .5); }
+
+#sala-grafici figure { margin: 0 0 24px; }
+#sala-grafici figcaption { width: fit-content; max-width: 92%; margin: 9px auto 0; padding: 6px 18px 7px; background: var(--tratto-carta) center / 100% 100% no-repeat; color: var(--inchiostro); font-size: 14px; text-align: center; }
+#sala-grafici img { margin: 0; border: 0; border-radius: 0; box-shadow: 0 5px 14px rgb(20 10 30 / .5); }
 #stanze[hidden] { display: none !important; }
 #stanze { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 4px 4px; } #stanze canvas { height: 70px; } #stanze button { font-size: 16px; } #stanze span { padding: 2px 12px; }
 /* la spunta che cambia i dipinti con i grafici chiari */
@@ -131,7 +125,7 @@ li button { background: var(--foglio); } li button.voce { background: none; min-
 #chiarezza svg { display: block; width: 38px; height: 34px; fill: none; stroke: #1b6b45; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 #chiarezza path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .3s ease-out, opacity 0s .3s; }
 #chiarezza[aria-checked="true"] path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .3s ease-out, opacity 0s; }
-.pannello .tela { display: grid; box-shadow: 0 5px 14px rgb(20 10 30 / .5); } .pannello .tela img { grid-area: 1 / 1; width: 100%; box-shadow: none; }
+#sala-grafici .tela { display: grid; box-shadow: 0 5px 14px rgb(20 10 30 / .5); } #sala-grafici .tela img { grid-area: 1 / 1; width: 100%; box-shadow: none; }
 #graf:not(.chiari) [data-modo="chiaro"], #graf.chiari [data-modo="dipinto"] { display: none; }
 #graf.chiari .manca [data-modo="dipinto"] { display: block; } #graf.chiari .manca [data-modo="chiaro"] { display: none; }
 #graf .passa img[data-modo] { display: block; } #graf .passa img[data-modo="dipinto"] { z-index: 1; }
@@ -139,7 +133,7 @@ li button { background: var(--foglio); } li button.voce { background: none; min-
 #mov-altri { width: 100%; margin-top: 12px; }
 .mov { margin: 0; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--filo) !important; border-radius: 0; background: none; }
 .mov.uscita b { color: #ffe3da; } .mov.entrata b { color: #d2f3da; }
-@media (prefers-color-scheme: dark) { :root { --scelta: var(--tratto-targa); } .pannello img[data-modo="dipinto"] { filter: brightness(.86); } }
+@media (prefers-color-scheme: dark) { :root { --scelta: var(--tratto-targa); } #sala-grafici img[data-modo="dipinto"] { filter: brightness(.86); } }
 dialog, #modifica, #modifica-n { border: 10px solid #a8853d; border-image: var(--cornice) 24; border-radius: 0; }
 #modifica h3, #modifica-n h3 { color: var(--scritta, var(--testo)); }
 @media (prefers-reduced-motion: reduce) { .alta, .azione, body, #chiarezza path { transition: none !important; } }
