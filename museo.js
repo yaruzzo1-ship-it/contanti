@@ -233,17 +233,18 @@ const FONTI = {
   aero: { nome: 'Aeroclub', quadro: '@parasole', url: '', cosa: 'Ti arriva per email: apri il messaggio e scarica il PDF «Estratto scheda»' },
 };
 const MASSIMO_BYTE = 10 * 1024 * 1024;
-let caricati = {}, trovati = [], caricoInAttesa = false, caricoInCorso = false;
+let caricati = {}, elaborati = {}, trovati = [], caricoInAttesa = false, caricoInCorso = false;
 const quantoFa = (g) => (g === 0 ? 'da meno di un giorno' : g === 1 ? 'un giorno fa' : `${g} giorni fa`);
 const quandoCaricato = (g) => (g === undefined ? '' : g === null ? 'mai caricato' : 'caricato ' + quantoFa(g));
+const quandoElaborato = (g) => (g === undefined ? '' : g === null ? 'non ancora elaborato' : 'elaborato ' + quantoFa(g)); // uno script vecchio non lo dice: niente scritta
 function disegnaFonti() {
   $('fonti').replaceChildren(...Object.entries(FONTI).map(([k, f]) => {
-    const a = crea(`<article><div><b>${f.nome}</b><small>${f.cosa}</small><small>${quandoCaricato(caricati[k])}</small>${f.url ? `<a class="lega" href="${f.url}" target="_blank" rel="noopener">Apri ${f.nome}</a>` : ''}</div></article>`);
+    const a = crea(`<article><div><b>${f.nome}</b><small>${f.cosa}</small><small>${[quandoCaricato(caricati[k]), quandoElaborato(elaborati[k])].filter(Boolean).join(', ')}</small>${f.url ? `<a class="lega" href="${f.url}" target="_blank" rel="noopener">Apri ${f.nome}</a>` : ''}</div></article>`);
     a.prepend(incornicia(f.quadro)); return a;
   }));
 }
 async function caricaFonti() {
-  try { caricati = (await chiediScript({ estratti: true })).estratti; disegnaFonti(); } catch { /* le date sono un di più: i link si vedono lo stesso */ }
+  try { const r = await chiediScript({ estratti: true }); caricati = r.estratti; elaborati = r.elaborati || {}; disegnaFonti(); } catch { /* le date sono un di più: i link si vedono lo stesso */ }
 }
 // Si guarda dentro il file, non il nome: quello di PayPal cambia ogni volta, e anche contanti.csv è un CSV.
 async function riconosci(file) {
