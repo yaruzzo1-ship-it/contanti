@@ -229,7 +229,7 @@ alSalvataggio('c', () => {
 // ---- gli estratti: dove si scaricano, come si scelgono, dove finiscono
 const FONTI = {
   poste: { nome: 'Poste', quadro: '@papaveri', url: 'https://postepay.poste.it/ppay/private/pages/landing.html', cosa: 'Apri i movimenti della Postepay e scaricali in Excel, non in PDF' },
-  paypal: { nome: 'PayPal', quadro: '@regata', url: 'https://www.paypal.com/reports/dlog', cosa: 'Report attività, scegli le date, CSV' },
+  paypal: { nome: 'PayPal', quadro: '@regata', url: 'https://www.paypal.com/reports/accountStatements', cosa: 'In Estratti conto crea il Report sul saldo e scaricalo in CSV, non il Report attività' },
   aero: { nome: 'Aeroclub', quadro: '@parasole', url: '', cosa: 'Ti arriva per email: apri il messaggio e scarica il PDF «Estratto scheda»' },
 };
 const MASSIMO_BYTE = 10 * 1024 * 1024;
@@ -250,7 +250,8 @@ async function riconosci(file) {
   const testa = await file.slice(0, 4000).text();
   if (testa.startsWith('PK') && /\.xlsx$/i.test(file.name)) return 'poste';
   if (testa.startsWith('%PDF')) return /scheda|partitario/i.test(file.name) ? 'aero' : ''; // dentro è compresso: qui si guarda il nome, il contenuto lo controlla il programma del mattino
-  return testa.includes('Codice transazione') && /\.csv$/i.test(file.name) ? 'paypal' : '';
+  const colonne = testa.split('\n')[0]; // il Report attività non ha «Descrizione»
+  return colonne.includes('Codice transazione') && colonne.includes('Descrizione') && /\.csv$/i.test(file.name) ? 'paypal' : '';
 }
 async function scelti_(files) {
   $('aiuto-cerca').close(); caricoInAttesa = false;
