@@ -310,18 +310,44 @@ async function caricaMov() {
 }
 // Che cos'è, detto a parole: il verso prima di tutto.
 const cheE = (m) => (m.tipo === 'entrata' ? (m.categoria.includes('Rimborsi') ? 'Rimborso' : 'Entrata') : m.tipo === 'giroconto' ? 'Giroconto' : m.natura || 'Sconosciuto');
+// Da spuntare: un'uscita senza natura, o un'entrata di cui non si sa che cosa sia. La spunta scrive il campo che manca.
+const daSpuntare = (m) => (m.tipo === 'uscita' ? !m.natura || m.natura === 'Sconosciuto' : m.tipo === 'entrata' && (!m.categoria || m.categoria === '❓ Altro'));
+const SPUNTE = {
+  uscita: [['Bisogno', { natura: 'Bisogno' }], ['Desiderio', { natura: 'Desiderio' }]],
+  entrata: [['Entrate', { categoria: '💶 Entrate' }], ['Entrate regali', { categoria: '💝 Entrate regali' }], ['Rimborsi', { categoria: '🤝 Rimborsi' }]],
+};
+let soloDaSpuntare = false;
 const VERSI_MOV = { entrata: ['entra', 'Entrata', '+'], uscita: ['esce', 'Uscita', '−'], giroconto: ['gira', 'Da un conto all’altro', ''], '': ['gira', 'Senza tipo', ''] };
 function rigaMov(m) {
-  const che = cheE(m), [classe, verso, segno] = VERSI_MOV[m.tipo];
-  const riga = (l) => { const t = l.filter(Boolean).join(' · '); return t ? `<small>${esc(t)}</small>` : ''; };
-  const b = crea(`<button type="button" class="mov ${classe}" style="--onda: var(--onda-${che.toLowerCase()})"><span>${data(m.data).getDate()}</span><span>${esc(m.descrizione)}<em>${verso}${['Entrata', 'Giroconto'].includes(che) || !m.tipo ? '' : ', ' + che.toLowerCase()}</em>${riga([m.categoria, m.conto])}${riga([m.esercente, m.abbonamento && nomiMov[m.abbonamento] && 'Abbonamento ' + nomiMov[m.abbonamento], m.ricorrente && 'Ogni mese'])}${riga([m.note])}</span><b>${segno}${euro(m.importo)}</b></button>`);
-  b.onclick = () => apriModificaN(m); return b;
+  const che = cheE(m), [classe, verso, segno] = VERSI_MOV[m.tipo], manca = daSpuntare(m);
+  const detto = manca && m.tipo === 'entrata' ? 'Entrata sconosciuta' : verso + (['Entrata', 'Giroconto'].includes(che) || !m.tipo ? '' : ', ' + che.toLowerCase());
+  const unisci = (l) => l.filter(Boolean).join(' · ');
+  const resto = unisci([m.esercente, m.abbonamento && nomiMov[m.abbonamento] && 'Abbonamento ' + nomiMov[m.abbonamento], m.ricorrente && 'Ogni mese', m.note]);
+  const el = crea(`<div class="mov ${classe}${manca ? ' da-spuntare' : ''}" style="--onda: var(--onda-${che.toLowerCase()})"><button type="button" class="riga"><span>${data(m.data).getDate()}</span><span class="nome">${esc(m.descrizione)}</span><b>${segno}${euro(m.importo)}</b><span class="info"><em>${detto}</em><small>${esc(unisci([m.categoria, m.conto]))}</small>${resto ? `<small class="sotto">${esc(resto)}</small>` : ''}</span></button></div>`);
+  el.firstElementChild.onclick = () => apriModificaN(m);
+  if (manca) {
+    const gruppo = crea(`<div class="spunte" role="group" aria-label="Segna ${esc(m.descrizione)}"><span aria-hidden="true">?</span></div>`);
+    for (const [nome, campi] of SPUNTE[m.tipo]) {
+      const b = crea(`<button type="button">${nome}</button>`);
+      b.onclick = async () => {
+        for (const x of gruppo.querySelectorAll('button')) x.disabled = true;
+        try { await salvaMov(m, campi); } catch (e) { mostraErrore('Spunta non salvata: ' + e.message); disegnaMov(); }
+      };
+      gruppo.append(b);
+    }
+    el.append(gruppo);
+  }
+  return el;
 }
 function disegnaMov() {
   const cerca = $('mov-cerca').value.trim().toLowerCase(), aperti = new Set([...document.querySelectorAll('#mov details[open]')].map((d) => d.dataset.k));
-  const viste = movRighe.filter((m) => !cerca || [m.descrizione, m.esercente, m.note, m.conto, m.categoria, m.natura, nomiMov[m.abbonamento], String(m.importo).replace('.', ',')].join(' ').toLowerCase().includes(cerca));
+  const mancanti = movRighe.filter(daSpuntare).length;
+  if (!mancanti) soloDaSpuntare = false;
+  $('da-spuntare').hidden = !mancanti; $('da-spuntare').setAttribute('aria-pressed', soloDaSpuntare);
+  $('da-spuntare').textContent = soloDaSpuntare ? `Solo da spuntare: ${mancanti}. Mostra tutti` : `${mancanti} da spuntare`;
+  const viste = movRighe.filter((m) => (!soloDaSpuntare || daSpuntare(m)) && (!cerca || [m.descrizione, m.esercente, m.note, m.conto, m.categoria, m.natura, nomiMov[m.abbonamento], String(m.importo).replace('.', ',')].join(' ').toLowerCase().includes(cerca)));
   const gruppi = (l, chiave) => l.reduce((g, m) => g.set(chiave(m), [...(g.get(chiave(m)) || []), m]), new Map());
-  const somma = (l, t) => l.filter((m) => m.tipo === t).reduce((s, m) => s + m.importo, 0), conti2 = (l) => `<span>−${euro(somma(l, 'uscita'))} · +${euro(somma(l, 'entrata'))}</span>`;
+  const somma = (l, t) => l.filter((m) => m.tipo === t).reduce((s, m) => s + m.importo, 0), conti2 = (l) => { const n = l.filter(daSpuntare).length; return `<span>${soloDaSpuntare ? '' : `−${euro(somma(l, 'uscita'))} · +${euro(somma(l, 'entrata'))}`}${n ? `${soloDaSpuntare ? '' : ' · '}${n} da spuntare` : ''}</span>`; };
   const mese = (g, anno = true) => data(g).toLocaleDateString('it-IT', { month: 'long', ...(anno && { year: 'numeric' }) });
   const perMese = (l) => [...gruppi(l, (m) => m.data.slice(0, 7))].flatMap(([, x]) => [crea(`<div class="mese"><h4>${mese(x[0].data)}</h4>${conti2(x)}</div>`), ...x.map(rigaMov)]);
   // aperti il mese in corso e quello prima; più indietro una tendina per trimestre
@@ -329,12 +355,13 @@ function disegnaMov() {
   const tendine = [...gruppi(viste.filter((m) => m.data.slice(0, 7) < confine), (m) => m.data.slice(0, 4) + '-' + Math.ceil(m.data.slice(5, 7) / 3))].map(([k, l]) => {
     const da = l[l.length - 1].data, a = l[0].data, d = crea(`<details class="trimestre" data-k="${k}"><summary><h4>${da.slice(0, 7) === a.slice(0, 7) ? mese(a) : `${mese(da, false)} – ${mese(a)}`}</h4>${conti2(l)}</summary></details>`);
     d.ontoggle = () => { if (d.open && d.children.length === 1) d.append(...perMese(l)); }; // le righe si creano quando si apre
-    d.open = !!cerca || aperti.has(k); return d;
+    d.open = !!cerca || soloDaSpuntare || aperti.has(k); if (d.open) d.append(...perMese(l)); return d;
   });
   $('mov').replaceChildren(...perMese(viste.filter((m) => m.data.slice(0, 7) >= confine)), ...tendine);
   if (movStato) { const p = crea('<p class="tenue"></p>'); p.textContent = movStato; $('mov').append(p); } else if (!viste.length) $('mov').append(crea(`<p class="tenue">${cerca ? 'Nessun movimento con questa ricerca.' : 'Nessun movimento.'}</p>`));
 }
 $('mov-cerca').oninput = disegnaMov;
+$('da-spuntare').onclick = () => { soloDaSpuntare = !soloDaSpuntare; disegnaMov(); };
 
 const CAMPI_N = ['descrizione', 'tipo', 'natura', 'categoria', 'esercente', 'abbonamento', 'note'];
 async function apriModificaN(m) {
@@ -354,6 +381,12 @@ async function apriModificaN(m) {
   $('n-fissi').textContent = `Conto: ${m.conto || 'nessuno'}${m.estratto && nomiMov[m.estratto] ? '. Estratto: ' + nomiMov[m.estratto] : ''}. ${dove}`;
   apriFinestra('n');
 }
+// Cambiando tipo o categoria la natura si rifà da sé; dopo la si può ancora scegliere a mano.
+$('n-tipo').onchange = $('n-categoria').onchange = () => {
+  const c = $('n-categoria').value, diSpesa = c && !['💶 Entrate', '💝 Entrate regali', '🤝 Rimborsi', TRASFERIMENTI].includes(c);
+  const n = $('n-tipo').value !== 'uscita' ? '' : diSpesa ? naturaPredefinita(c) : 'sconosciuto';
+  $('n-natura').value = n && n[0].toUpperCase() + n.slice(1);
+};
 alSalvataggio('n', () => {
   const m = inModificaN, testo = $('n-importo').value, importo = testo === conVirgola(m.importo) ? m.importo : parseImporto(testo), giorno = $('n-data').value;
   if (importo === null) throw new Error('Importo non valido.');
@@ -415,9 +448,25 @@ function apriAbb(a) {
   for (const k of CAMPI_A) $('a-' + k).value = v[k] ?? '';
   $('a-conto').disabled = $('a-frequenza').disabled = !!v.automatico; // cambiarli fermerebbe il programma del mattino
   $('a-costo').value = conVirgola(v.costo); $('a-titolo').textContent = a ? 'Modifica ' + a.nome : 'Nuovo abbonamento';
+  const via = $('a-elimina'); via.hidden = !a; via.disabled = false; delete via.dataset.sicuro; via.textContent = 'Elimina l’abbonamento';
   apriFinestra('a');
 }
 $('abb-nuovo').onclick = () => apriAbb(null);
+$('a-elimina').onclick = async (e) => {
+  const a = inModificaA, tasto = e.currentTarget, errore = $('a-errore');
+  if (!tasto.dataset.sicuro) { // primo tocco: dice cosa succede, il secondo elimina
+    tasto.dataset.sicuro = '1'; tasto.textContent = `Tocca ancora per eliminare «${a.nome}»`;
+    errore.textContent = a.automatico ? 'Il programma del mattino smette di segnarlo.' : 'Se non l’hai disdetto sul suo sito, continui a pagarlo.'; errore.hidden = false;
+    tasto.disabled = true; setTimeout(() => { tasto.disabled = false; }, 600); // un doppio tocco non basta
+    return;
+  }
+  errore.hidden = true; tasto.disabled = true;
+  try {
+    await chiediScript({ eliminaAbb: a.id });
+    abbonati = abbonati.filter((x) => x.id !== a.id); $('modifica-a').close(); disegnaAbb();
+  } catch (err) { errore.textContent = 'Non eliminato: ' + err.message; errore.hidden = false; }
+  finally { tasto.disabled = false; }
+};
 alSalvataggio('a', () => {
   const a = inModificaA, testo = $('a-costo').value, costo = testo === conVirgola(a.costo) && !a.nuovo ? a.costo : parseImporto(testo);
   const campi = Object.fromEntries(CAMPI_A.filter((k) => k !== 'conto' || !$('a-conto').parentElement.hidden).map((k) => [k, $('a-' + k).value.trim()]));

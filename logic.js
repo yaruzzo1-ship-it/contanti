@@ -12,7 +12,7 @@ const CATEGORIE = [
 // Proposta per le uscite; si può cambiare nell'app. Stessa regola di gas/Logic.gs (lo controlla un test).
 const BISOGNI = [
   '🛒 Spesa alimentare', '🚗 Auto e camper', '🚆 Trasporti', '🏠 Casa e bollette',
-  '🎓 Università', '💊 Salute', '🐾 Animali', '🧾 Commissioni e tasse',
+  '🎓 Università', '💊 Salute', '🐾 Animali', '🧾 Commissioni e tasse', '🛩️ Volo',
 ];
 const naturaPredefinita = (categoria) =>
   (categoria === '❓ Altro' ? 'sconosciuto' : BISOGNI.includes(categoria) ? 'bisogno' : 'desiderio');

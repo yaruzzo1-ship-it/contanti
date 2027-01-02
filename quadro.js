@@ -2,6 +2,7 @@
 // scena(tipo), saldo(n), mossa(tipo, indietro), stagno(ninfee). Fermo finché non succede qualcosa.
 const quadro = (() => {
   const L = 375, A = 280; // misure del quadro; lo schermo le ingrandisce
+  const M = 40; // il quadro si guarda da più lontano: ai lati entrano altre 40 misure, dipinte a specchio (oltre 40 cancelletto, sole e covone lontano comparirebbero doppi)
   const tela = document.getElementById('tela'), c = tela.getContext('2d');
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
   let S = 1; // pixel veri per ogni misura del quadro
@@ -265,7 +266,7 @@ trasferimento: { tetto: ['#fff8f0', '#eadbe2', '#9fa9d0'], corpo: ['#e0b08c', '#
   function lavora() {
     turno = 0; const n = ['campo-' + nome, nome, ...quadretti.keys(), ...Object.keys(FONDI).flatMap((k) => [k, 'campo-' + k])].find((k) => !pronti[k]); if (!n) return;
     lavori[n] ??= n.startsWith('campo-') ? campo(n.slice(6)) : quadretti.has(n) ? soggetto(n) : fondo(n); const fine = performance.now() + 9; while (!lavori[n].next().done && performance.now() < fine);
-    if (n === nome) { if (pronti[n]) avvia(); else if (!calma.matches) c.drawImage(tele[n], 0, 0, L, A); }
+    if (n === nome) { if (pronti[n]) avvia(); else if (!calma.matches) { c.drawImage(tele[n], 0, 0, L, A); specchia(); } }
     turno = setTimeout(lavora, n.endsWith(nome) ? 4 : 30);
   }
 
@@ -321,14 +322,14 @@ trasferimento: { tetto: ['#fff8f0', '#eadbe2', '#9fa9d0'], corpo: ['#e0b08c', '#
       const meta = v.fiorita ? 1 : 0;
       if ((n.corse.aperta ? n.corse.aperta.a : n.aperta) !== meta) { if (vivo) { corsa(n, 'aperta', meta, meta ? 1700 : 900); mossa = n; } else { n.aperta = meta; delete n.corse.aperta; } }
     }
-    if (mossa) mira(mossa.posto[1]);
+    if (mossa) mira();
     avvia();
   }
   // Con la pagina scorsa si vede solo la striscia bassa del quadro: per un attimo il quadro scende fino a mostrare il fiore.
   let ritorno = 0; const radice = document.documentElement.style;
-  function mira(y) {
-    const k = tela.clientWidth / L, coperto = tela.closest('.alta').offsetHeight - 66 * k - 74; // quanto quadro sta fuori: vedi --striscia
-    radice.setProperty('--giu', stringi(64 - (y - 34) * k + coperto, 0, coperto) + 'px');
+  function mira() {
+    const coperto = tela.closest('.alta').offsetHeight - 62; // quanto quadro sta fuori: vedi --striscia
+    radice.setProperty('--giu', coperto + 'px'); // scende tutto: il quadro è piccolo
     clearTimeout(ritorno); ritorno = setTimeout(() => radice.setProperty('--giu', '0px'), 2300);
   }
   function disegnaStagno(x, ora) {
@@ -384,12 +385,12 @@ trasferimento: { tetto: ['#fff8f0', '#eadbe2', '#9fa9d0'], corpo: ['#e0b08c', '#
     } },
     trasferimento: { dura: 3000, disegna(x, t) {
       const via = dolce((t - .22) / .54), img = pronti['covone-trasferimento'], cx = misto(134, 240, via), cy = 199 - Math.sin(via * 3.14) * 3;
-      metti(x, img, 72, 190, misto(.66, .56, dolce(t / .3))); metti(x, img, 304, 190, misto(.66, .76, dolce((t - .7) / .3)));
+      metti(x, img, 94, 190, misto(.66, .56, dolce(t / .3))); metti(x, img, 282, 190, misto(.66, .76, dolce((t - .7) / .3)));
       carretto(x, cx, cy, via * 106, via > 0 && via < 1, t);
       for (let i = 0; i < 6; i++) {
         const [a, , d] = SEMI[i], posto = [cx - 9 + (i % 3) * 9, cy - 21 - (i > 2 ? 5 : 0)], su = stringi((t - i * .02) / .16), giu = stringi((t - .78 - i * .02) / .12);
         const salto = (da, m, p) => [misto(da[0], m[0], p), misto(da[1], m[1], p) - Math.sin(p * 3.14) * 34];
-        if (su > 0 && su < 1) moneta(x, ...salto([72 + a * 24, 130], posto, su), 6, Math.cos(su * 9 + d), 0); else if (su === 1 && giu === 0) moneta(x, ...posto, 6, .9, d); else if (giu > 0 && giu < 1) moneta(x, ...salto(posto, [304 - a * 24, 126], giu), 6, Math.cos(giu * 9 + d), 0);
+        if (su > 0 && su < 1) moneta(x, ...salto([94 + a * 24, 130], posto, su), 6, Math.cos(su * 9 + d), 0); else if (su === 1 && giu === 0) moneta(x, ...posto, 6, .9, d); else if (giu > 0 && giu < 1) moneta(x, ...salto(posto, [282 - a * 24, 126], giu), 6, Math.cos(giu * 9 + d), 0);
       }
     } },
   };
@@ -412,8 +413,8 @@ trasferimento: { tetto: ['#fff8f0', '#eadbe2', '#9fa9d0'], corpo: ['#e0b08c', '#
   const FIGURE = {
     estratti(x, t, vivo) {
       barca(x, 138, 172, 1.15, '#24384e');
-      if (!vivo && !arrivate) return; const v = vivo ? dolce(t / .8) : 1, a = misto(410, 236, v);
-      barca(x, a, 182 + Math.sin(v * 16) * (1 - v) * 2.4, 1.1, '#2b4058', 1);
+      if (!vivo && !arrivate) return; const v = vivo ? dolce(t / .8) : 1, a = misto(300, 236, v); x.globalAlpha = stringi(v * 3);
+      barca(x, a, 182 + Math.sin(v * 16) * (1 - v) * 2.4, 1.1, '#2b4058', 1); x.globalAlpha = 1;
     },
     abbonamenti(x, t, vivo, indietro) {
       gazza(x, 78, 124, 1.5, vivo ? stringi((t - .05) / .4) : 0); if (!vivo) return;
@@ -422,23 +423,24 @@ trasferimento: { tetto: ['#fff8f0', '#eadbe2', '#9fa9d0'], corpo: ['#e0b08c', '#
       for (let i = 0; i < 90; i++) { const a = r() * L, b = r() * 260, q = 1.2 + r() * 2.4, vel = .7 + r() * .6; x.globalAlpha = velo * .95; macchia(x, a + Math.sin(t * 7 + i) * 9 - t * 26, (b + t * 300 * vel) % 262 - 8, q, q * .9, i % 4 ? '#fffdf8' : '#c9d6f2'); } x.globalAlpha = 1;
     },
     grafici() {}, // i pioppi stanno fermi
-    porta(x, t, vivo) {
-      const v = vivo ? dolce(t / .75) : 0; x.save(); x.beginPath(); x.clip(ARCO);
-      x.fillStyle = sfuma(x, 0, 120, 0, 226, [0, '#fff3c4'], [.6, '#ffd77e'], [1, '#f2a65a']); x.fillRect(140, 100, 94, 130); // dietro c'è luce
-      for (const q of [-1, 1]) { x.save(); x.translate(187 + q * 42, 0); x.scale(misto(1, .16, v), 1); x.translate(q * -42, 0); x.drawImage(anta(q), q < 0 ? -1 : -42, 108, 43, 120); x.restore(); }
-      x.restore(); if (v) return; // il chiavistello, solo a porta chiusa
-      x.lineCap = 'round'; x.strokeStyle = '#4b3714'; x.lineWidth = 3.4; x.beginPath(); x.arc(187, 174, 6, 3.14, 6.283); x.stroke(); x.strokeStyle = '#f3b92e'; x.lineWidth = 1.8; x.beginPath(); x.arc(187, 174, 6, 3.14, 6.283); x.stroke();
+    porta(x, t, vivo) { // la stessa facciata a due ore diverse, come le dipingeva Monet: chiusa è il mattino freddo, alla parola giusta il sole la ridipinge
+      const sole = x.createPattern(pronti.porta, 'no-repeat'); sole.setTransform(new DOMMatrix().scale(L / pronti.porta.width));
+      x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#7f8cc4'; x.fillRect(0, 0, L, A); x.restore();
+      if (!vivo && !spalancata) { // il lucchetto, solo a porta chiusa
+        x.save(); x.translate(187, 180); x.scale(1.6, 1.6); x.translate(-187, -180);
+        x.lineCap = 'round'; x.strokeStyle = '#4b3714'; x.lineWidth = 3.4; x.beginPath(); x.arc(187, 174, 6, 3.14, 6.283); x.stroke(); x.strokeStyle = '#f3b92e'; x.lineWidth = 1.8; x.beginPath(); x.arc(187, 174, 6, 3.14, 6.283); x.stroke();
       macchia(x, 187.6, 182, 10, 8.6, '#4b3714'); macchia(x, 187, 181, 9, 7.8, '#d8981f'); macchia(x, 185, 179, 5, 4, '#f8cf5a'); macchia(x, 187, 180, 1.9, 2.2, '#3a2a12'); forma(x, '#3a2a12', 'M186 181h2l1 5h-4z');
+        x.restore(); return;
+      }
+      if (!vivo) t = 1;
+      x.save(); x.lineCap = 'round'; x.lineWidth = 34; x.strokeStyle = sole;
+      const colpi = pennellate(); for (const [a, b, g] of colpi.slice(0, Math.floor(stringi(t / .7) * colpi.length))) { x.beginPath(); x.moveTo(a - 42, b - g); x.quadraticCurveTo(a, b + g, a + 42, b); x.stroke(); }
+      const luce = stringi((t - .3) / .5), alone = x.createRadialGradient(187, 178, 8, 187, 178, 130);
+      alone.addColorStop(0, `rgba(255,226,150,${.85 * luce})`); alone.addColorStop(1, 'rgba(255,190,110,0)');
+      x.globalCompositeOperation = 'screen'; x.fillStyle = alone; x.fillRect(0, 0, L, A); x.restore();
     },
   };
-  let arrivate = 0; const ARCO = new Path2D('M147 226V172Q151 132 187 114Q223 132 227 172V226Z'), ante = {};
-  function anta(q) { // assi di legno a pennellate; si dipinge una volta sola
-    if (ante[q]) return ante[q]; const x = foglio(43, 120, 3), r = dado(50 + q); x.fillStyle = '#5a3440'; x.fillRect(0, 0, 43, 120);
-    for (let i = 0; i < 90; i++) colpo(x, 3 + (i % 6) * 7.4, r() * 120, 1.57 + (r() - .5) * .08, 26, 5, rgb(['#7a4a44', '#5f3a48', '#96604c', '#4c2f48'][r() * 4 | 0]), r);
-    for (let i = 1; i < 6; i++) { x.strokeStyle = '#33203499'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(i * 7.2, 0); x.lineTo(i * 7.2, 120); x.stroke(); }
-    for (const b of [52, 98]) { colpo(x, 21, b, 0, 40, 3.4, rgb('#2d2036'), r); for (let i = 0; i < 4; i++) macchia(x, 6 + i * 10, b, 1.3, 1.3, '#d9a94a'); }
-    x.fillStyle = '#2a1a30'; x.fillRect(q < 0 ? 42 : 0, 0, 1, 120); return ante[q] = x.canvas;
-  }
+  let arrivate = 0, spalancata = 0; // spalancata: il sole resta finché la scena non cambia, anche se i conti tardano
   // carretto e figura sulla strada innevata, a macchie
   function carretto(x, a, b, strada, cammina, t) {
     x.save(); x.translate(a, b); x.lineCap = 'round'; const r = dado(8), riga = (col, w, ...p) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); };
@@ -483,8 +485,19 @@ trasferimento: { tetto: ['#fff8f0', '#eadbe2', '#9fa9d0'], corpo: ['#e0b08c', '#
     else if (mia && mia.disegna) mia.disegna(x, t, k); else metti(x, pronti['covone-' + nome], ...BASE, k);
     return vivo;
   }
+  // Le due fasce ai lati ripetono a specchio il bordo del quadro: vale per fondo, nebbia e passaggi senza ridisegnare le scene.
+  function specchia() {
+    const m = Math.ceil(M * S) + 2, w = tela.width, h = tela.height; // +2: il bordo sfumato della scena resta sotto lo specchio
+    c.save(); c.setTransform(-1, 0, 0, 1, 0, 0);
+    c.drawImage(tela, m, 0, m, h, -m, 0, m, h); c.drawImage(tela, w - 2 * m, 0, m, h, -w, 0, m, h);
+    c.restore();
+  }
+  function fasce(img) {
+    c.save(); c.scale(-1, 1); c.drawImage(img, 0, 0, L, A); c.translate(-2 * L, 0); c.drawImage(img, 0, 0, L, A); c.restore();
+  }
   function fotogramma(ora) {
     richiesto = 0; let vivo; if (!pronti[nome]) return; // riparte da sé quando è dipinto
+    if (nome === 'debiti') fasce(pronti[nome]);
     if (passa) { // il quadro nuovo si dipinge sopra il vecchio
       const p = stringi((ora - passa.t0) / 620), fin = Math.floor(p * passa.colpi.length);
       if (!passa.trama) { const f = foglio(L, A, S); componi(f, ora); passa.trama = c.createPattern(f.canvas, 'no-repeat'); passa.trama.setTransform(new DOMMatrix().scale(1 / S)); }
@@ -492,13 +505,14 @@ trasferimento: { tetto: ['#fff8f0', '#eadbe2', '#9fa9d0'], corpo: ['#e0b08c', '#
       for (; passa.fatti < fin; passa.fatti++) { const [a, b, g] = passa.colpi[passa.fatti]; c.beginPath(); c.moveTo(a - 42, b - g); c.quadraticCurveTo(a, b + g, a + 42, b); c.stroke(); }
       vivo = true; if (p >= 1) passa = null;
     } else vivo = componi(c, ora);
+    if (nome !== 'debiti') specchia();
     if (vivo) avvia();
   }
   const avvia = () => { if (!richiesto) richiesto = requestAnimationFrame(fotogramma); };
 
   function scena(nuovo) {
     if (nuovo === nome) return;
-    nome = nuovo; corre = null; trasferiti = 0; misura = misuraDi(valore);
+    nome = nuovo; corre = null; trasferiti = 0; spalancata = 0; misura = misuraDi(valore);
     passa = null; if (!pronti[nome]) return; // ci pensa lavora()
     if (!calma.matches) passa = { t0: performance.now(), fatti: 0, colpi: pennellate() };
     avvia();
@@ -518,6 +532,7 @@ trasferimento: { tetto: ['#fff8f0', '#eadbe2', '#9fa9d0'], corpo: ['#e0b08c', '#
     const salta = tipo === 'trasferimento' && trasferiti !== (indietro ? 1 : 0); // il carretto è dall'altra parte: prima si ridipinge la partenza
     if (tipo === 'trasferimento') trasferiti = indietro ? 0 : 1;
     if (tipo === 'estratti') arrivate = 1;
+    if (tipo === 'porta') spalancata = 1;
     if (calma.matches) return avvia();
     passa = salta ? { t0: performance.now(), fatti: 0, colpi: pennellate() } : null; corre = { tipo, t0: performance.now() + (salta ? 620 : 0), indietro, da: vista, a: misuraDi(valore) }; avvia();
   }
@@ -702,8 +717,8 @@ trasferimento: { tetto: ['#fff8f0', '#eadbe2', '#9fa9d0'], corpo: ['#e0b08c', '#
   }
 
   function adatta() {
-    const nuova = tela.clientWidth / L * Math.min(devicePixelRatio || 1, 2); if (!nuova || Math.abs(nuova - S) < .01 && tela.width > 300) return;
-    S = nuova; tela.width = Math.round(L * S); tela.height = Math.round(A * S); c.setTransform(S, 0, 0, S, 0, 0); c.lineCap = 'round';
+    const nuova = tela.clientWidth / (L + 2 * M) * Math.min(devicePixelRatio || 1, 2); if (!nuova || Math.abs(nuova - S) < .01 && tela.width > 300) return;
+    S = nuova; tela.width = Math.round((L + 2 * M) * S); tela.height = Math.round(A * S); c.setTransform(S, 0, 0, S, M * S, 0); c.lineCap = 'round';
     for (const k of Object.keys(pronti)) if (!k.startsWith('campo-') && !quadretti.has(k)) delete pronti[k];
     for (const n of ninfee.values()) delete n.foto;
     lavori = {}; passa = null; clearTimeout(turno); lavora();

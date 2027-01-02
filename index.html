@@ -109,6 +109,7 @@
 </style>
 <link rel="stylesheet" href="tema.css">
 <link rel="stylesheet" href="museo.css">
+<link rel="stylesheet" href="compatto.css">
 </head>
 <body>
 <div id="parete" aria-hidden="true"></div>
@@ -121,7 +122,6 @@
 </nav>
 <div id="cornicione" aria-hidden="true"></div>
 <header class="cartellino">
-  <h1><i>Granino</i></h1>
   <span id="attesa"></span>
   <button id="ingranaggio" type="button" aria-label="Impostazioni"><svg class="i"><use href="#levette"/></svg></button>
 </header>
@@ -207,6 +207,7 @@
   <section class="passo" id="sezione-mov" aria-label="Movimenti">
     <h3>Movimenti</h3>
     <input id="mov-cerca" type="search" placeholder="Cerca negozio, nota, importo" aria-label="Cerca nei movimenti" autocomplete="off">
+    <button type="button" id="da-spuntare" aria-pressed="false" hidden></button>
     <div id="mov"></div>
     <div class="azione" id="mov-azione" role="status" hidden><span></span><button type="button">↶ Annulla</button></div>
   </section>
@@ -251,6 +252,7 @@
     <label>Pagina per disdire <input id="a-gestisci" type="url" placeholder="https://…" autocomplete="off"></label>
     <p id="a-errore" role="alert" hidden></p>
     <div class="scelta"><button value="ok">Salva</button><button value="chiudi" formnovalidate>Chiudi</button></div>
+    <button type="button" id="a-elimina">Elimina l’abbonamento</button>
   </form>
 </dialog>
 <dialog id="modifica-c" tabindex="-1">
@@ -684,6 +686,7 @@ function apriModifica(m) {
   $('modifica').focus({ preventScroll: true }); // niente tastiera da sola: il fuoco va alla finestra
 }
 
+$('m-categoria').onchange = () => { $('m-natura').value = naturaPredefinita($('m-categoria').value); };
 $('modulo-modifica').onsubmit = (e) => {
   if (e.submitter?.value !== 'ok') return;
   const nuovoId = crypto.randomUUID();
